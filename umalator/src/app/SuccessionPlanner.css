@@ -5,8 +5,11 @@
   --succession-maternal-soft: #fff0f5;
   --succession-gold: #d68b12;
   display: flex;
+  align-self: center;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
+  max-width: 1320px;
 }
 
 .successionPlanner small {
@@ -2893,6 +2896,12 @@
   cursor: pointer;
 }
 
+.successionCalculateButton:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
 .successionCalculateButton:disabled {
   border-color: #b8bdca;
   background: #b8bdca;
@@ -3669,8 +3678,10 @@
 
 .successionCandidateHeaderMeta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  justify-content: flex-end;
+  gap: 5px 6px;
   min-width: 0;
 }
 
@@ -3683,8 +3694,8 @@
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  padding: 2px 4px;
-  border-radius: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: #fff0f7;
   color: #a8205a;
   font-size: 12px;
@@ -3698,16 +3709,15 @@
 }
 
 .successionCandidateFactor.free {
-  padding-inline: 5px;
+  padding-inline: 6px;
   background: #eceff5;
   color: #596174;
   text-align: center;
 }
 
 .successionCompleteGeneration article > header .successionCandidateBlacklist {
-  margin-left: auto;
-  min-height: 25px;
-  padding: 2px 7px;
+  min-height: 24px;
+  padding: 2px 8px;
   border-color: #fecdd3;
   border-radius: 999px;
   background: #fff7f8;
@@ -3715,6 +3725,7 @@
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .successionCompleteGeneration
@@ -3902,7 +3913,8 @@
   white-space: nowrap;
 }
 
-.successionCompleteGeneration article .successionUpstreamRequirements {
+.successionCompleteGeneration article .successionUpstreamRequirements,
+.successionAlternativeCard .successionUpstreamRequirements {
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
@@ -3913,7 +3925,14 @@
   border-top: 1px solid var(--uma-border);
 }
 
-.successionCompleteGeneration article .successionUpstreamRequirements > div {
+.successionAlternativeCard .successionUpstreamRequirements {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.successionCompleteGeneration article .successionUpstreamRequirements > div,
+.successionAlternativeCard .successionUpstreamRequirements > div {
   display: inline-flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -3921,7 +3940,13 @@
   min-width: 0;
 }
 
-.successionCompleteGeneration article .successionUpstreamRequirements small {
+.successionAlternativeCard .successionUpstreamRequirements > div,
+.successionAlternativeCard .successionUpstreamRequirements > em {
+  flex-basis: 100%;
+}
+
+.successionCompleteGeneration article .successionUpstreamRequirements small,
+.successionAlternativeCard .successionUpstreamRequirements small {
   width: auto;
   color: var(--uma-text);
   font-size: 13px;
@@ -3929,13 +3954,22 @@
   white-space: nowrap;
 }
 
-.successionCompleteGeneration article .successionUpstreamRequirements span {
+.successionAlternativeCard
+  .successionUpstreamRequirements
+  .successionCombinedRequirement
+  small {
+  color: #8d3151;
+}
+
+.successionCompleteGeneration article .successionUpstreamRequirements span,
+.successionAlternativeCard .successionUpstreamRequirements span {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
 }
 
-.successionCompleteGeneration article .successionUpstreamRequirements b {
+.successionCompleteGeneration article .successionUpstreamRequirements b,
+.successionAlternativeCard .successionUpstreamRequirements b {
   padding: 2px 4px;
   border-radius: 4px;
   background: #fff0f7;
@@ -3946,7 +3980,8 @@
   white-space: nowrap;
 }
 
-.successionCompleteGeneration article .successionUpstreamRequirements em {
+.successionCompleteGeneration article .successionUpstreamRequirements em,
+.successionAlternativeCard .successionUpstreamRequirements em {
   color: var(--uma-muted);
   font-size: 12px;
   font-weight: 700;
@@ -5246,5 +5281,550 @@
 
   .successionCandidateGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Updated compact calculation toolbar, settings dialog, locked badges & More Choices modal */
+.successionCalculationWorkspace.compact {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.successionCalculationWorkspace.compact .successionCalculationActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: auto;
+}
+
+.successionCalculationWorkspace.compact
+  .successionCalculationActions
+  .successionResetLineage,
+.successionCalculationWorkspace.compact
+  .successionCalculationActions
+  .successionCalculationSettingsButton,
+.successionCalculationWorkspace.compact
+  .successionCalculationActions
+  .successionCalculateButton {
+  width: auto;
+  min-height: 36px;
+  padding: 5px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.successionCalculationWorkspace.compact
+  .successionCalculationActions
+  .successionCalculateButton {
+  padding: 5px 18px;
+}
+
+.successionCalculationSettingsButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 78px;
+  padding: 5px 12px;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.successionCalculationSettingsButton:hover:not(:disabled) {
+  border-color: var(--uma-accent);
+  background: #dbeafe;
+}
+
+.successionCalculationSettingsButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.successionCalculationSettingsButton i {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border: 2px solid #eff6ff;
+  border-radius: 50%;
+  background: #7c3aed;
+}
+
+.successionCalculationSettingsBackdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.54);
+  backdrop-filter: blur(3px);
+}
+
+.successionCalculationSettingsDialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(980px, 100%);
+  max-height: min(860px, calc(100vh - 40px));
+  overflow: hidden;
+  border: 1px solid var(--uma-border);
+  border-radius: 12px;
+  background: var(--uma-surface);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28);
+}
+
+.successionCalculationSettingsDialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--uma-border);
+  background: var(--uma-surface);
+}
+
+.successionCalculationSettingsDialog > header h2 {
+  margin: 0;
+  color: var(--uma-text);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.successionCalculationSettingsDialog > header > button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--uma-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.successionCalculationSettingsDialog > header > button:hover {
+  background: var(--uma-surface-muted);
+  color: var(--uma-text);
+}
+
+.successionCalculationSettingsBody {
+  display: grid;
+  gap: 0;
+  overflow-y: auto;
+  padding: 0 20px;
+}
+
+.successionCalculationSettingsBody > section {
+  padding: 16px 0;
+}
+
+.successionCalculationSettingsBody > section + section {
+  border-top: 1px solid var(--uma-border);
+}
+
+.successionCalculationSettingsBody > section > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.successionCalculationSettingsBody > section > header strong {
+  color: var(--uma-text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.successionCalculationSettingsBody .successionCalculationControls {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.successionCalculationSettingsBody .successionUmaExclusionList {
+  min-height: 88px;
+  padding: 0;
+  background: transparent;
+}
+
+.successionCalculationSettingsBody .successionFactorJumpOption,
+.successionCalculationSettingsBody .successionInheritanceAptitudes {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.successionCalculationSettingsDialog > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--uma-border);
+  background: var(--uma-surface-soft);
+}
+
+.successionCalculationSettingsDialog > footer span {
+  color: var(--uma-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.successionCalculationSettingsFooterActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.successionCalculationSettingsDialog > footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 82px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--uma-accent);
+  border-radius: 7px;
+  background: var(--uma-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.successionCalculationSettingsDialog > footer button:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.successionCalculationSettingsDialog > footer .successionCalculationSettingsReset {
+  border-color: var(--uma-border-strong);
+  background: var(--uma-surface);
+  color: var(--uma-muted);
+}
+
+.successionCalculationSettingsDialog
+  > footer
+  .successionCalculationSettingsReset:hover:not(:disabled) {
+  background: var(--uma-surface-muted);
+  color: var(--uma-text);
+}
+
+.successionCandidateCodeGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.successionCandidateLockedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.successionCandidateCapturedSource {
+  color: #6d28d9;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.successionAlternativesDialog {
+  width: min(980px, 100%);
+}
+
+.successionAlternativesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: min(68vh, 700px);
+  overflow: auto;
+  padding: 12px;
+}
+
+.successionAlternativeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--uma-border);
+  border-radius: 10px;
+  background: var(--uma-surface);
+  transition: border-color 0.15s ease;
+}
+
+.successionAlternativeCard:hover {
+  border-color: #93c5fd;
+}
+
+.successionAlternativeCard.isCurrent {
+  border-color: var(--uma-accent);
+  background: #f5f9ff;
+}
+
+.successionAlternativeHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.successionAlternativeIdentity {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.successionAlternativeIdentity .successionPortrait {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.successionAlternativeRank {
+  flex: none;
+  min-width: 24px;
+  color: var(--uma-subtle);
+  font-family: var(--uma-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.successionAlternativeMeta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.successionAlternativeTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.successionAlternativeTitleRow strong {
+  color: var(--uma-text);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.successionAlternativeCurrentBadge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--uma-accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.successionAlternativeJumpBadge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.successionAlternativeStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 3px;
+  color: var(--uma-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.successionAlternativeStats > span {
+  white-space: nowrap;
+}
+
+.successionAlternativeStats b.prob {
+  color: #047857;
+}
+
+.successionAlternativeStats b.compat {
+  color: var(--uma-accent);
+}
+
+.successionAlternativeStats em {
+  margin-left: 3px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.successionAlternativeStats em.pos {
+  color: #059669;
+}
+
+.successionAlternativeStats em.neg {
+  color: var(--uma-subtle);
+}
+
+.successionAlternativeBadge {
+  flex: none;
+  padding-top: 2px;
+}
+
+.successionAlternativeBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--uma-surface-muted);
+  border-radius: 8px;
+  background: var(--uma-surface-soft);
+}
+
+.successionAlternativeCard .successionUpstreamRequirements {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.successionAlternativeCard .successionUpstreamRequirements > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  flex-basis: auto;
+}
+
+.successionAlternativeCard .successionUpstreamRequirements small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.successionAlternativeCard .successionUpstreamRequirements span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.successionAlternativeCard .successionUpstreamRequirements b {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.successionAlternativeActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
+  min-height: 30px;
+}
+
+.successionAlternativeSelectBtn {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--uma-accent);
+  border-radius: 6px;
+  background: var(--uma-accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.successionAlternativeSelectBtn:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.successionAlternativesLoadMore {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+}
+
+.successionAlternativesLoadMore span {
+  color: var(--uma-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.successionCompleteDesignIssues > span {
+  display: block;
+  margin-top: 6px;
+  color: var(--uma-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .successionCalculationWorkspace.compact .successionCalculationActions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .successionCalculationWorkspace.compact
+    .successionCalculationActions
+    .successionCalculateButton {
+    flex: 1 1 100%;
+  }
+
+  .successionCalculationSettingsBackdrop {
+    padding: 10px;
+  }
+
+  .successionCalculationSettingsDialog > header,
+  .successionCalculationSettingsDialog > footer {
+    padding: 12px 14px;
+  }
+
+  .successionCalculationSettingsBody {
+    padding: 0 14px;
+  }
+
+  .successionAlternativesGrid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
   }
 }

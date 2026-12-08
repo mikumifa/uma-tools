@@ -52,6 +52,7 @@ type Route = {
   name: string;
   shortName: string;
   g1Count: number;
+  winSaddleIds: number[];
   aptitudes: FactorKey[];
 };
 
@@ -109,6 +110,29 @@ type TargetFactorPlanEnumerator = {
   getRange: (offset: number, limit: number) => TargetFactorPlan[];
 };
 
+type PositionMinimumRequirement = {
+  self?: {
+    type: FactorKey;
+    minStars: 1 | 2 | 3;
+  };
+  parents: FactorDemand;
+  combined: FactorDemand;
+};
+
+type MinimumRequirementBranchInput = {
+  parent: Pick<CompleteDesignPosition, "code" | "factor">;
+  grandparents: [
+    Pick<CompleteDesignPosition, "code" | "factor">,
+    Pick<CompleteDesignPosition, "code" | "factor">,
+  ];
+  greatPositions: Array<Pick<CompleteDesignPosition, "factor">>;
+  parentCareerDemand: FactorDemand;
+  trainedGrandparentParents?: [
+    [FactorAssignment, FactorAssignment] | undefined,
+    [FactorAssignment, FactorAssignment] | undefined,
+  ];
+};
+
 type CompleteDesignPosition = {
   code: string;
   generation: 1 | 2 | 3 | 4;
@@ -118,6 +142,14 @@ type CompleteDesignPosition = {
   compatibilityTitle?: string;
   minimumDemand?: FactorDemand;
   cumulativeDemand?: FactorDemand;
+  minimumRequirement?: PositionMinimumRequirement;
+  trainedFill?: {
+    selfFactor: Pick<FactorAssignment, "type" | "stars">;
+    parents?: [
+      { code: string; name: string; factor: Pick<FactorAssignment, "type" | "stars"> },
+      { code: string; name: string; factor: Pick<FactorAssignment, "type" | "stars"> },
+    ];
+  };
   fixed: boolean;
   requiresUma: boolean;
   inRaceFactorJump?: {
@@ -156,6 +188,7 @@ type CompletedCalculation = {
 type BranchFactorStrategy = {
   positions: CompleteDesignPosition[];
   cumulativeRequirements: CompleteFactorDesign["cumulativeRequirements"];
+  parentDemand?: FactorDemand;
   greatFactorRequirements: {
     parent: FactorDemand;
     grandparents: [FactorDemand, FactorDemand];
@@ -163,6 +196,135 @@ type BranchFactorStrategy = {
 };
 
 const data = successionData as SuccessionData;
+const RELATION_TYPE_SETS = new Map<number, Set<number>>(
+  data.umas.map((uma) => [uma.id, new Set(uma.relationTypes)]),
+);
+const RELATION_TYPE_ARRAYS = new Map<number, number[]>(
+  data.umas.map((uma) => [uma.id, uma.relationTypes]),
+);
+const RELATION_POINTS_MAP = new Map<number, number>(
+  Object.entries(data.relationPoints).map(([key, value]) => [
+    Number(key),
+    value,
+  ]),
+);
+const RELATION_SCORE_CACHE = new Map<string, number>();
+const ROUTE_SADDLE_SETS = new WeakMap<Route, Set<number>>();
+const COMMON_G1_CACHE = new WeakMap<Route, WeakMap<Route, number>>();
+
+function cachedCommonG1Count(first: Route, second: Route): number {
+  if (first.id === "none" || second.id === "none") return 0;
+  let inner = COMMON_G1_CACHE.get(first);
+  const existing = inner?.get(second);
+  if (existing !== undefined) return existing;
+  let count = 0;
+  if (first.winSaddleIds.length && second.winSaddleIds.length) {
+    let secondSet = ROUTE_SADDLE_SETS.get(second);
+    if (!secondSet) {
+      secondSet = new Set(second.winSaddleIds);
+      ROUTE_SADDLE_SETS.set(second, secondSet);
+    }
+    for (let i = 0; i < first.winSaddleIds.length; i += 1) {
+      if (secondSet.has(first.winSaddleIds[i])) count += 1;
+    }
+  } else {
+    count = first.id === second.id ? first.g1Count : 0;
+  }
+  if (!inner) {
+    inner = new WeakMap();
+    COMMON_G1_CACHE.set(first, inner);
+  }
+  inner.set(second, count);
+  return count;
+}
+
+function cachedRelationScore(...ids: number[]): number {
+  const len = ids.length;
+  if (!len) return 0;
+  if (len === 2) {
+    let a = ids[0];
+    let b = ids[1];
+    if (!a || !b || a === b) return 0;
+    if (a > b) {
+      const tmp = a;
+      a = b;
+      b = tmp;
+    }
+    const key = `${a}:${b}`;
+    const cached = RELATION_SCORE_CACHE.get(key);
+    if (cached !== undefined) return cached;
+    const arrA = RELATION_TYPE_ARRAYS.get(a);
+    const setB = RELATION_TYPE_SETS.get(b);
+    let total = 0;
+    if (arrA && setB && arrA.length && setB.size) {
+      for (let i = 0; i < arrA.length; i += 1) {
+        const type = arrA[i];
+        if (setB.has(type)) total += RELATION_POINTS_MAP.get(type) || 0;
+      }
+    }
+    if (RELATION_SCORE_CACHE.size > 100000) RELATION_SCORE_CACHE.clear();
+    RELATION_SCORE_CACHE.set(key, total);
+    return total;
+  }
+  if (len === 3) {
+    let a = ids[0];
+    let b = ids[1];
+    let c = ids[2];
+    if (!a || !b || !c || a === b || a === c || b === c) return 0;
+    if (a > b) {
+      const tmp = a;
+      a = b;
+      b = tmp;
+    }
+    if (b > c) {
+      const tmp = b;
+      b = c;
+      c = tmp;
+    }
+    if (a > b) {
+      const tmp = a;
+      a = b;
+      b = tmp;
+    }
+    const key = `${a}:${b}:${c}`;
+    const cached = RELATION_SCORE_CACHE.get(key);
+    if (cached !== undefined) return cached;
+    const arrA = RELATION_TYPE_ARRAYS.get(a);
+    const setB = RELATION_TYPE_SETS.get(b);
+    const setC = RELATION_TYPE_SETS.get(c);
+    let total = 0;
+    if (arrA && setB && setC && arrA.length && setB.size && setC.size) {
+      for (let i = 0; i < arrA.length; i += 1) {
+        const type = arrA[i];
+        if (setB.has(type) && setC.has(type)) {
+          total += RELATION_POINTS_MAP.get(type) || 0;
+        }
+      }
+    }
+    if (RELATION_SCORE_CACHE.size > 100000) RELATION_SCORE_CACHE.clear();
+    RELATION_SCORE_CACHE.set(key, total);
+    return total;
+  }
+  if (ids.some((value) => !value) || new Set(ids).size !== len) return 0;
+  const sorted = [...ids].sort((left, right) => left - right);
+  const key = sorted.join(":");
+  const cached = RELATION_SCORE_CACHE.get(key);
+  if (cached !== undefined) return cached;
+  const firstArr = RELATION_TYPE_ARRAYS.get(sorted[0]);
+  if (!firstArr?.length) return 0;
+  const restSets = sorted.slice(1).map((id) => RELATION_TYPE_SETS.get(id));
+  if (restSets.some((set) => !set?.size)) return 0;
+  let total = 0;
+  for (let i = 0; i < firstArr.length; i += 1) {
+    const type = firstArr[i];
+    if (restSets.every((set) => set!.has(type))) {
+      total += RELATION_POINTS_MAP.get(type) || 0;
+    }
+  }
+  if (RELATION_SCORE_CACHE.size > 100000) RELATION_SCORE_CACHE.clear();
+  RELATION_SCORE_CACHE.set(key, total);
+  return total;
+}
 const EMPTY_TARGET_FACTOR_PLAN_ENUMERATOR: TargetFactorPlanEnumerator = {
   total: 0,
   getRange: () => [],
@@ -266,13 +428,21 @@ const ROUTES: Route[] = [
     name: "英中长泥",
     shortName: "英中长泥",
     g1Count: 23,
+    winSaddleIds: [
+      34, 33, 18, 27, 12, 14, 38, 16, 26, 23, 10, 165, 30, 17, 13, 25, 21, 36,
+      168, 15, 11, 29, 32,
+    ],
     aptitudes: ["turf", "mile", "middle", "long", "dirt"],
   },
   {
     id: "short-mile-middle-dirt",
-    name: "英中长泥",
+    name: "短英中泥",
     shortName: "短英中泥",
     g1Count: 22,
+    winSaddleIds: [
+      35, 34, 24, 27, 19, 14, 38, 28, 26, 23, 32, 165, 30, 20, 25, 21, 36, 22,
+      168, 15, 11, 29,
+    ],
     aptitudes: ["turf", "short", "mile", "middle", "dirt"],
   },
   {
@@ -280,11 +450,11 @@ const ROUTES: Route[] = [
     name: "暂不规划历战",
     shortName: "无赛程",
     g1Count: 0,
+    winSaddleIds: [],
     aptitudes: [],
   },
 ];
 const G1_COMPATIBILITY_POINTS = 3;
-const DIFFERENT_ROUTE_COMMON_G1 = 16;
 const RED_FACTOR_BASE_PROBABILITY: Record<1 | 2 | 3, number> = {
   1: 0.01,
   2: 0.03,
@@ -300,20 +470,20 @@ const INITIAL_LINEAGE: Record<LineageSlot, number> = {
   maternalB: 0,
 };
 const INITIAL_ROUTES: Record<BranchKey, string> = {
-  paternal: "mile-middle-dirt",
-  maternal: "short-mile-middle-dirt",
+  paternal: "short-mile-middle-dirt",
+  maternal: "mile-middle-dirt",
 };
 const DEFAULT_APTITUDE_MINIMUMS: AptitudeMinimums = {
-  turf: 6,
-  dirt: 6,
-  short: 6,
-  mile: 6,
-  middle: 6,
-  long: 6,
-  nige: 6,
-  senko: 6,
-  sashi: 6,
-  oikomi: 6,
+  turf: 5,
+  dirt: 5,
+  short: 5,
+  mile: 5,
+  middle: 5,
+  long: 5,
+  nige: 5,
+  senko: 5,
+  sashi: 5,
+  oikomi: 5,
 };
 const INITIAL_ROUTE_MINIMUMS: RouteMinimums = {
   paternal: { ...DEFAULT_APTITUDE_MINIMUMS },
@@ -338,14 +508,24 @@ const SLOT_CODES: Record<LineageSlot, string> = {
   maternalA: "BA",
   maternalB: "BB",
 };
+const CODE_TO_SLOT: Record<string, LineageSlot> = {
+  A: "father",
+  B: "mother",
+  AA: "paternalA",
+  AB: "paternalB",
+  BA: "maternalA",
+  BB: "maternalB",
+};
 const COMPLETE_GENERATION_LABELS: Record<1 | 2 | 3 | 4, string> = {
   1: "亲代",
   2: "祖代",
   3: "曾祖代",
   4: "曾曾祖代（高祖代）",
 };
-const MAX_EQUAL_CANDIDATES = 12;
-const MAX_EQUAL_MATCH_GROUPS = 48;
+const MAX_EQUAL_CANDIDATES = 10;
+const MAX_EQUAL_MATCH_GROUPS = 100;
+const CALCULATION_RESULT_LAZY_BATCH = 8;
+const POSITION_ALTERNATIVES_LAZY_BATCH = 20;
 const CALCULATION_PHASES = [
   "读取并校验计算条件",
   "构建红因子分配方案",
@@ -353,6 +533,12 @@ const CALCULATION_PHASES = [
   "整理最高概率结果",
 ] as const;
 const SUCCESSION_STORAGE_KEY = "uma-tools:succession-planner:v1";
+
+function probabilityAtLeastOnce(eventProbability: number) {
+  const clamped = Math.max(0, Math.min(1, eventProbability));
+  const miss = 1 - clamped;
+  return 1 - miss * miss;
+}
 
 type ProbabilityFactor = {
   type: FactorKey;
@@ -976,6 +1162,335 @@ function demandSatisfied(
   });
 }
 
+function clampMinStars(value: number): 1 | 2 | 3 {
+  if (value >= 3) return 3;
+  if (value === 2) return 2;
+  return 1;
+}
+
+export function computeDesignMinimumRequirements(params: {
+  targetDemand: FactorDemand;
+  probabilityRaiseTypes?: FactorKey[];
+  paternal: MinimumRequirementBranchInput;
+  maternal: MinimumRequirementBranchInput;
+}): Record<string, PositionMinimumRequirement> {
+  const { targetDemand, probabilityRaiseTypes = [], paternal, maternal } = params;
+  const raiseTypeSet = new Set(probabilityRaiseTypes);
+  const result: Record<string, PositionMinimumRequirement> = {};
+
+  const targetContributionMax = (
+    pos: Pick<CompleteDesignPosition, "factor">,
+    type: FactorKey,
+  ) =>
+    !pos.factor.free && !pos.factor.unconstrained && pos.factor.type === type
+      ? pos.factor.stars
+      : 0;
+
+  const computeBranch = (
+    branch: MinimumRequirementBranchInput,
+    otherBranch: MinimumRequirementBranchInput,
+  ) => {
+    const {
+      parent,
+      grandparents,
+      greatPositions,
+      parentCareerDemand,
+      trainedGrandparentParents,
+    } = branch;
+    const otherDirect = [otherBranch.parent, ...otherBranch.grandparents];
+
+    const parentParentsDemand: FactorDemand = {};
+    const parentCombinedDemand: FactorDemand = {};
+    let parentSelf: PositionMinimumRequirement["self"];
+
+    ALL_APTITUDES.forEach((type) => {
+      const targetNeed = targetDemand[type] || 0;
+      if (targetNeed <= 0) return;
+      const otherBranchMax = otherDirect.reduce(
+        (sum, pos) => sum + targetContributionMax(pos, type),
+        0,
+      );
+      const branchNeed = Math.max(0, targetNeed - otherBranchMax);
+      if (branchNeed <= 0) return;
+
+      parentCombinedDemand[type] = Math.min(9, branchNeed);
+      const selfMax = targetContributionMax(parent, type);
+      const gpsMax =
+        targetContributionMax(grandparents[0], type) +
+        targetContributionMax(grandparents[1], type);
+      const parentOnlyNeed = Math.max(0, branchNeed - selfMax);
+      if (parentOnlyNeed > 0) {
+        parentParentsDemand[type] = Math.min(6, parentOnlyNeed);
+      }
+      if (selfMax > 0) {
+        const selfNeed = Math.max(0, branchNeed - gpsMax);
+        if (selfNeed > 0) {
+          parentSelf = { type, minStars: clampMinStars(selfNeed) };
+        }
+      }
+    });
+
+    if (
+      !parentSelf &&
+      !parent.factor.unconstrained &&
+      raiseTypeSet.has(parent.factor.type)
+    ) {
+      parentSelf = { type: parent.factor.type, minStars: 1 };
+    }
+
+    result[parent.code] = {
+      ...(parentSelf ? { self: parentSelf } : {}),
+      parents: parentParentsDemand,
+      combined: parentCombinedDemand,
+    };
+
+    grandparents.forEach((gp, gpIndex) => {
+      const sibIndex = gpIndex === 0 ? 1 : 0;
+      const sib = grandparents[sibIndex];
+      const otherFive = [parent, sib, ...otherDirect];
+
+      const gpTargetType =
+        !gp.factor.free && !gp.factor.unconstrained
+          ? gp.factor.type
+          : undefined;
+      let selfNeedForTarget = 0;
+      if (gpTargetType && (targetDemand[gpTargetType] || 0) > 0) {
+        const otherFiveMax = otherFive.reduce(
+          (sum, pos) => sum + targetContributionMax(pos, gpTargetType),
+          0,
+        );
+        selfNeedForTarget = Math.max(
+          0,
+          (targetDemand[gpTargetType] || 0) - otherFiveMax,
+        );
+      }
+      if (
+        selfNeedForTarget === 0 &&
+        gpTargetType &&
+        raiseTypeSet.has(gpTargetType)
+      ) {
+        selfNeedForTarget = 1;
+      }
+
+      const sibTrainedParents = trainedGrandparentParents?.[sibIndex];
+      const sibGreat = greatPositions.slice(sibIndex * 2, sibIndex * 2 + 2);
+      const ourSideParentNeed: FactorDemand = {};
+      ALL_APTITUDES.forEach((type) => {
+        const need = parentCareerDemand[type] || 0;
+        if (need <= 0) return;
+        const sibSelfMax =
+          !sib.factor.unconstrained && sib.factor.type === type
+            ? sib.factor.stars
+            : 0;
+        const sibParentsMax = sibTrainedParents
+          ? sibTrainedParents.reduce(
+              (sum, factor) => sum + (factor.type === type ? factor.stars : 0),
+              0,
+            )
+          : sibGreat.reduce(
+              (sum, pos) =>
+                sum +
+                (!pos.factor.unconstrained && pos.factor.type === type
+                  ? pos.factor.stars
+                  : 0),
+              0,
+            );
+        const remaining = Math.max(0, need - sibSelfMax - sibParentsMax);
+        if (remaining > 0) {
+          ourSideParentNeed[type] = Math.min(9, remaining);
+        }
+      });
+
+      const gpParentsDemand: FactorDemand = {};
+      const gpCombinedDemand: FactorDemand = {};
+      let gpSelf: PositionMinimumRequirement["self"];
+
+      const selfFixedType =
+        selfNeedForTarget > 0 && gpTargetType ? gpTargetType : undefined;
+      const candidateSelfType =
+        selfFixedType ||
+        (!gp.factor.unconstrained ? gp.factor.type : undefined);
+
+      let selfNeedForParent = 0;
+      let selfParentType: FactorKey | undefined;
+      if (selfFixedType) {
+        const needForSame = ourSideParentNeed[selfFixedType] || 0;
+        if (needForSame > 0) {
+          const otherSlots = ALL_APTITUDES.reduce(
+            (sum, type) =>
+              type === selfFixedType
+                ? sum
+                : sum + factorSlotsForStars(ourSideParentNeed[type] || 0),
+            0,
+          );
+          const availParentMax = Math.max(0, 2 - otherSlots) * 3;
+          selfNeedForParent = Math.max(0, needForSame - availParentMax);
+          selfParentType = selfFixedType;
+        }
+      } else {
+        const preferredTypes = candidateSelfType
+          ? [
+              candidateSelfType,
+              ...ALL_APTITUDES.filter((t) => t !== candidateSelfType),
+            ]
+          : ALL_APTITUDES;
+        preferredTypes.forEach((type) => {
+          if (selfNeedForParent > 0) return;
+          const need = ourSideParentNeed[type] || 0;
+          if (need <= 0) return;
+          const otherSlots = ALL_APTITUDES.reduce(
+            (sum, other) =>
+              other === type
+                ? sum
+                : sum + factorSlotsForStars(ourSideParentNeed[other] || 0),
+            0,
+          );
+          const availParentMax = Math.max(0, 2 - otherSlots) * 3;
+          if (need > availParentMax) {
+            selfNeedForParent = need - availParentMax;
+            selfParentType = type;
+          }
+        });
+      }
+
+      if (selfFixedType) {
+        const minStars = clampMinStars(
+          Math.max(selfNeedForTarget, selfNeedForParent),
+        );
+        gpSelf = { type: selfFixedType, minStars };
+        gpCombinedDemand[selfFixedType] = Math.max(
+          minStars,
+          ourSideParentNeed[selfFixedType] || 0,
+        );
+      } else if (selfParentType && selfNeedForParent > 0) {
+        const minStars = clampMinStars(selfNeedForParent);
+        gpSelf = { type: selfParentType, minStars };
+        gpCombinedDemand[selfParentType] = Math.max(
+          minStars,
+          ourSideParentNeed[selfParentType] || 0,
+        );
+      }
+
+      ALL_APTITUDES.forEach((type) => {
+        const need = ourSideParentNeed[type] || 0;
+        if (need <= 0) return;
+        gpCombinedDemand[type] = Math.max(gpCombinedDemand[type] || 0, need);
+        if (gpSelf && gpSelf.type !== type) {
+          gpParentsDemand[type] = Math.min(6, need);
+        } else {
+          const parentOnly = Math.max(0, need - 3);
+          if (parentOnly > 0) {
+            gpParentsDemand[type] = Math.min(6, parentOnly);
+          }
+        }
+      });
+
+      result[gp.code] = {
+        ...(gpSelf ? { self: gpSelf } : {}),
+        parents: gpParentsDemand,
+        combined: gpCombinedDemand,
+      };
+    });
+  };
+
+  computeBranch(paternal, maternal);
+  computeBranch(maternal, paternal);
+  return result;
+}
+
+export function effectivePositionMinimumRequirement(
+  position: Pick<
+    CompleteDesignPosition,
+    "factor" | "minimumDemand" | "minimumRequirement"
+  >,
+): PositionMinimumRequirement {
+  if (position.minimumRequirement) return position.minimumRequirement;
+  const self =
+    !position.factor.free && !position.factor.unconstrained
+      ? { type: position.factor.type, minStars: 1 as const }
+      : undefined;
+  const parents: FactorDemand = { ...(position.minimumDemand || {}) };
+  const combined: FactorDemand = { ...parents };
+  if (self) {
+    combined[self.type] = (combined[self.type] || 0) + self.minStars;
+  }
+  return {
+    ...(self ? { self } : {}),
+    parents,
+    combined,
+  };
+}
+
+type AlternativeAptitudeRequirement = {
+  type: AptitudeKey;
+  baseRank: number;
+  targetRank: number;
+  requiredStars: number;
+};
+
+function summarizeAlternativeFactorDemand(
+  uma: SuccessionUma,
+  route: Route,
+  minimums: AptitudeMinimums,
+  producedType?: FactorKey,
+  factorProductionMinimumRank = 7,
+): {
+  demand: FactorDemand;
+  impossible: FactorKey[];
+  slots: number;
+  aptitudeRequirements: AlternativeAptitudeRequirement[];
+} {
+  const { demand, impossible } = factorDemandForUma(
+    uma,
+    route,
+    minimums,
+    producedType,
+    factorProductionMinimumRank,
+  );
+  const types = [
+    ...new Set([...route.aptitudes, ...(producedType ? [producedType] : [])]),
+  ];
+  const aptitudeRequirements: AlternativeAptitudeRequirement[] = types.map(
+    (type) => {
+      const baseRank = uma.aptitudes[type];
+      const targetRank = Math.max(
+        route.aptitudes.includes(type) ? minimums[type] : 0,
+        type === producedType ? factorProductionMinimumRank : 0,
+      );
+      const stars = minimumStarsForRank(baseRank, targetRank);
+      return {
+        type,
+        baseRank,
+        targetRank,
+        requiredStars: stars ?? 0,
+      };
+    },
+  );
+  return {
+    demand,
+    impossible,
+    slots: demandSlotCount(demand),
+    aptitudeRequirements,
+  };
+}
+
+type RankedUmaPositionAlternative = {
+  slot: LineageSlot;
+  uma: SuccessionUma;
+  compatibility: number;
+  g1Count: number;
+  probability?: number;
+  overallProbability: number;
+  inRaceFactorJump?: CompleteDesignPosition["inRaceFactorJump"];
+  routeShortName: string;
+  trainingDemand: FactorDemand;
+  trainingSlots: number;
+  freeSlots: number;
+  aptitudeRequirements: AlternativeAptitudeRequirement[];
+  isCurrent: boolean;
+  position: CompleteDesignPosition;
+};
+
 function FactorIcon({
   type,
   compact = false,
@@ -1481,8 +1996,8 @@ function BranchRouteCard({
                   <strong>选择赛程</strong>
                   <span>
                     {trained
-                      ? "记录实际参加的赛程，用于计算共同 G1 相性"
-                      : "赛程决定改马的适应性要求"}
+                      ? "用来算共同 G1 相性"
+                      : "按赛程决定需要的适性"}
                   </span>
                 </header>
                 <div role="radiogroup" aria-label={`${displayLabel}赛程`}>
@@ -1505,8 +2020,7 @@ function BranchRouteCard({
               </section>
               {trained ? (
                 <div class="successionRouteModalEmpty">
-                  已育成马娘不会再反推适性因子；这里的赛程仅用于计算与目标、父辈之间的共同
-                  G1 相性。
+                  已育成马娘只用这里的赛程算共同 G1，不会再反推适性因子。
                 </div>
               ) : route.aptitudes.length ? (
                 <section class="successionRouteAptitudeMinimums">
@@ -1515,7 +2029,7 @@ function BranchRouteCard({
                     <span>
                       {uma
                         ? `因子槽位 ${routeMinimumSlotCount(uma, route, minimums)} / ${MAX_INHERITANCE_SLOTS}`
-                        : "比赛的适应性要求决定其父代和祖代的因子"}
+                        : "不够的适性会用父辈和祖辈的红因子补齐"}
                     </span>
                   </header>
                   <div>
@@ -1985,8 +2499,8 @@ function TrainedUmaSettingModal({
         <footer class="successionTrainedUmaModalFooter">
           <span>
             {complete
-              ? "本人和两位父辈已完整设置，保存后不再向上搜索。"
-              : "请选择本人和两位不同的父辈马娘。"}
+              ? "本体和两位父辈都选好了，保存后这一支就按你的配置算。"
+              : "请先选好本体和两位不同的父辈马娘。"}
           </span>
           <div>
             <button type="button" class="secondary" onClick={onClose}>
@@ -2065,13 +2579,12 @@ function LineageUmaSetting({
   const hiddenParentCodes = [`${SLOT_CODES[slot]}A`, `${SLOT_CODES[slot]}B`];
   const factorBadge = (
     factor: Pick<FactorAssignment, "type" | "stars">,
-    label: string,
+    roleTitle: string,
   ) => (
     <span class="successionTrainedFactorItem">
-      <small>{label}</small>
       <span
         class="successionCandidateFactor"
-        title={`${APTITUDE_LABELS[factor.type]} ${factor.stars}★`}
+        title={`${roleTitle} ${APTITUDE_LABELS[factor.type]} ${factor.stars}★`}
       >
         {APTITUDE_LABELS[factor.type]}
         <b>{factor.stars}★</b>
@@ -2121,15 +2634,14 @@ function LineageUmaSetting({
                   {factorBadge(trainedMember.factor, "自身")}
                   {hiddenParentFactors.map((member, index) => (
                     <Fragment key={hiddenParentCodes[index]}>
-                      {factorBadge(member.factor, hiddenParentCodes[index])}
+                      {factorBadge(member.factor, "父辈")}
                     </Fragment>
                   ))}
                 </div>
-                <span class="successionTrainedRoute">{trainedRoute.shortName}</span>
                 <em>
                   {inheritedSourceLabel
                     ? `由${inheritedSourceLabel}固定`
-                    : "本人及父辈已固定"}
+                    : "已育成马娘"}
                 </em>
               </div>
             ) : (
@@ -2264,23 +2776,24 @@ function InRaceFactorJumpOption({
             </header>
             <div class="successionFactorJumpModalBody">
               <p>
-                通常只有育成开始时对应适性达到 A，马娘才能产出该红因子。
+                想产出某个红因子，该适性至少要在育成结束前达到 A。默认只选开局就能补到
+                A 的马娘。
               </p>
               <div>
-                <strong>选择 B / C / D / E</strong>
+                <strong>选 B / C / D / E 时</strong>
                 <span>
-                  如果父祖辈提供的同类红因子能让马娘以所选等级以上开始育成，并可能在局内继续提升到
-                  A，也将她视为可产出对应红因子。
+                  允许靠育成中的随机继承跳到 A。只要开局适性达到所选等级（比如
+                  B），就会纳入候选。
                 </span>
               </div>
               <div>
-                <strong>结果标记</strong>
+                <strong>结果怎么看</strong>
                 <span>
-                  对应马娘会显示“需要局内 属性 X → A”，方便区分正常产出方案。
+                  这类马娘会标出“需要局内 XX B → A”，一眼区分稳出还是赌局内。
                 </span>
               </div>
               <footer>
-                此设置只判断理论可达，不会把局内红因子的触发概率计入最终达成概率。
+                注意：仅放宽候选范围，局内跳 A 的概率不会算进最终达成率。
               </footer>
             </div>
           </section>
@@ -2320,7 +2833,7 @@ function InheritanceAptitudes({
           <strong>{target.name}需要继承的适应性</strong>
           <span
             class="successionInheritanceBudget"
-            title="1 / 4 / 7 / 10★门槛分别按 1 / 2 / 3 / 4 个满级 3★槽位规划"
+            title="1 / 4 / 7 / 10★ 分别占 1 / 2 / 3 / 4 个 3★ 红因子槽位"
           >
             因子槽位{" "}
             <b>
@@ -2494,7 +3007,7 @@ function ProbabilityTargetInput({
         <span>要求{targetName}育成后</span>
         <div>
           {!probabilityOptions.length && (
-            <strong>未设置，按赛程与相性计算</strong>
+            <strong>未指定，按最高相性推荐</strong>
           )}
           {probabilityOptions.map((option) => (
             <button
@@ -2554,7 +3067,7 @@ function ProbabilityTargetInput({
               <span>
                 最高 <RankIcon value={8} compact />
               </span>
-              <b>仅计算后续两次随机继承</b>
+              <b>按育成中两次继承事件计算</b>
             </div>
             <div class="successionInheritanceRankChoices">
               {Array.from(
@@ -2687,7 +3200,7 @@ function UmaExclusionList({
               <div>
                 <span>UMAMUSUME FILTER</span>
                 <h3>黑名单马娘</h3>
-                <p>黑名单中的马娘将不会出现在计算中。</p>
+                <p>加入黑名单的马娘不会出现在推荐结果里。</p>
               </div>
               <button
                 type="button"
@@ -2758,29 +3271,85 @@ function UmaExclusionList({
   );
 }
 
+function LockIcon() {
+  return (
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+function SettingsIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 function CompleteDesignFactorBadge({
   position,
 }: {
   position: CompleteDesignPosition;
 }) {
-  return position.factor.free ? (
-    <span
-      class="successionCandidateFactor free"
-      title={
-        position.factor.unconstrained
-          ? "该位置不指定红因子类型"
-          : `自由槽位：实际按${APTITUDE_LABELS[position.factor.type]} ${position.factor.stars}★计算`
-      }
-    >
-      自由
-    </span>
-  ) : (
+  if (position.trainedFill) {
+    const { selfFactor } = position.trainedFill;
+    return (
+      <span
+        class="successionCandidateFactor"
+        title={`已育成马娘本体红因子：${APTITUDE_LABELS[selfFactor.type]} ${selfFactor.stars}★`}
+      >
+        {APTITUDE_LABELS[selfFactor.type]}
+        <b>{selfFactor.stars}★</b>
+      </span>
+    );
+  }
+  const req = effectivePositionMinimumRequirement(position);
+  if (!req.self) {
+    return (
+      <span
+        class="successionCandidateFactor free"
+        title={
+          position.factor.unconstrained
+            ? "该位置不指定本体红因子"
+            : `本体不限红因子（概率按 ${APTITUDE_LABELS[position.factor.type]} ${position.factor.stars}★ 估算）`
+        }
+      >
+        自由
+      </span>
+    );
+  }
+  const starText =
+    req.self.minStars >= 3 ? "3★" : `≥${req.self.minStars}★`;
+  return (
     <span
       class="successionCandidateFactor"
-      title={`${APTITUDE_LABELS[position.factor.type]} ${position.factor.stars}★`}
+      title={`最低要求：本体 ${APTITUDE_LABELS[req.self.type]} ≥${req.self.minStars}★（概率按 ${position.factor.stars}★ 估算）`}
     >
-      {APTITUDE_LABELS[position.factor.type]}
-      <b>{position.factor.stars}★</b>
+      {APTITUDE_LABELS[req.self.type]}
+      <b>{starText}</b>
     </span>
   );
 }
@@ -2790,6 +3359,30 @@ function CompleteDesignUpstreamRequirements({
 }: {
   position: CompleteDesignPosition;
 }) {
+  if (position.trainedFill) {
+    const { selfFactor, parents } = position.trainedFill;
+    return (
+      <div class="successionUpstreamRequirements">
+        <div>
+          <span>
+            <b
+              title={`自身 ${APTITUDE_LABELS[selfFactor.type]} ${selfFactor.stars}★`}
+            >
+              {APTITUDE_LABELS[selfFactor.type]} {selfFactor.stars}★
+            </b>
+            {parents?.map((parent) => (
+              <b
+                key={parent.code}
+                title={`父辈 ${APTITUDE_LABELS[parent.factor.type]} ${parent.factor.stars}★`}
+              >
+                {APTITUDE_LABELS[parent.factor.type]} {parent.factor.stars}★
+              </b>
+            ))}
+          </span>
+        </div>
+      </div>
+    );
+  }
   const minimumDemandTypes = ALL_APTITUDES.filter(
     (type) => (position.minimumDemand?.[type] || 0) > 0,
   );
@@ -2803,11 +3396,20 @@ function CompleteDesignUpstreamRequirements({
     (type) => !(position.minimumDemand?.[type] || 0),
   );
   if (position.generation !== 2) return null;
+
+  if (minimumDemandTypes.length === 0 && cumulativeDemandTypes.length === 0) {
+    return (
+      <div class="successionUpstreamRequirements">
+        <em>无额外要求</em>
+      </div>
+    );
+  }
+
   return (
     <div class="successionUpstreamRequirements">
-      {minimumDemandTypes.length > 0 ? (
+      {minimumDemandTypes.length > 0 && (
         <div>
-          <small>{position.uma?.name || position.code}的父辈需要</small>
+          <small>父辈需</small>
           <span>
             {minimumDemandTypes.map((type) => (
               <b key={type}>
@@ -2816,12 +3418,10 @@ function CompleteDesignUpstreamRequirements({
             ))}
           </span>
         </div>
-      ) : cumulativeDemandTypes.length === 0 ? (
-        <em>{position.uma?.name || position.code}的父辈无额外要求</em>
-      ) : null}
+      )}
       {minimumDemandTypes.length === 0 && cumulativeDemandTypes.length > 0 && (
         <div class="successionCombinedRequirement">
-          <small>父辈连同祖辈共要有</small>
+          <small>父辈+祖辈共需</small>
           <span>
             {cumulativeDemandTypes.map((type) => (
               <b key={type}>
@@ -2833,7 +3433,7 @@ function CompleteDesignUpstreamRequirements({
       )}
       {minimumDemandTypes.length > 0 && ancestorOnlyDemandTypes.length > 0 && (
         <div>
-          <small>祖辈需要</small>
+          <small>祖辈需</small>
           <span>
             {ancestorOnlyDemandTypes.map((type) => (
               <b key={type}>
@@ -2845,7 +3445,7 @@ function CompleteDesignUpstreamRequirements({
       )}
       {overlappingDemandTypes.length > 0 && (
         <div class="successionCombinedRequirement">
-          <small>同时父辈连同祖辈共要有</small>
+          <small>父辈+祖辈共需</small>
           <span>
             {overlappingDemandTypes.map((type) => (
               <b key={type}>
@@ -2862,19 +3462,312 @@ function CompleteDesignUpstreamRequirements({
   );
 }
 
-function CompleteDesignCandidateIdentity({
+function PositionAlternativesModal({
   position,
-  onExcludeUma,
+  alternatives,
+  onSelectSlotUma,
+  onClose,
 }: {
   position: CompleteDesignPosition;
-  onExcludeUma: (umaId: number) => void;
+  alternatives: RankedUmaPositionAlternative[];
+  onSelectSlotUma?: (slot: LineageSlot, umaId: number) => void;
+  onClose: () => void;
 }) {
+  const [search, setSearch] = useState("");
+  const [visibleCount, setVisibleCount] = useState(
+    POSITION_ALTERNATIVES_LAZY_BATCH,
+  );
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  const keyword = search.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    if (!keyword) return alternatives;
+    return alternatives.filter((alt) =>
+      [
+        alt.uma.name,
+        String(alt.uma.id),
+        ...ALL_APTITUDES.filter(
+          (type) =>
+            (alt.position.minimumDemand?.[type] || 0) > 0 ||
+            (alt.position.cumulativeDemand?.[type] || 0) > 0 ||
+            (alt.trainingDemand[type] || 0) > 0,
+        ).map((type) => APTITUDE_LABELS[type]),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(keyword),
+    );
+  }, [alternatives, keyword]);
+
+  const displayed = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setVisibleCount(POSITION_ALTERNATIVES_LAZY_BATCH);
+  }, [keyword, alternatives]);
+
+  useEffect(() => {
+    if (!hasMore || !loadMoreRef.current) return;
+    const targetEl = loadMoreRef.current;
+    const rootEl = gridRef.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((current) =>
+            Math.min(
+              filtered.length,
+              current + POSITION_ALTERNATIVES_LAZY_BATCH,
+            ),
+          );
+        }
+      },
+      { root: rootEl, rootMargin: "200px 0px" },
+    );
+    observer.observe(targetEl);
+    return () => observer.disconnect();
+  }, [hasMore, filtered.length, visibleCount]);
+
+  const handleGridScroll = () => {
+    if (!hasMore || !gridRef.current) return;
+    const el = gridRef.current;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) {
+      setVisibleCount((current) =>
+        Math.min(filtered.length, current + POSITION_ALTERNATIVES_LAZY_BATCH),
+      );
+    }
+  };
+
+  const currentAlternative = alternatives.find((alt) => alt.isCurrent);
+  const currentCompatibility =
+    currentAlternative?.compatibility ?? position.compatibility;
+  const currentOverallProbability = currentAlternative?.overallProbability;
+  const minReqSelf = effectivePositionMinimumRequirement(position).self;
+  const factorTag = minReqSelf
+    ? `${APTITUDE_LABELS[minReqSelf.type]} ≥${minReqSelf.minStars}★`
+    : "红因子自由";
+  const hasMultipleCurrent = (position.alternatives?.length || 0) > 1;
+  const currentLabel = position.uma?.name
+    ? hasMultipleCurrent
+      ? `当前 ${position.uma.name} 等 ${position.alternatives!.length} 位`
+      : `当前 ${position.uma.name}`
+    : "";
+
+  return (
+    <div
+      class="successionPickerOverlay"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        class="successionPickerDialog successionAlternativesDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${position.code} 位更多选择`}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header class="successionPickerHeader">
+          <div>
+            <h3>{position.code} 位 · 更多选择</h3>
+            <p>{[currentLabel, factorTag].filter(Boolean).join(" · ")}</p>
+          </div>
+          <button
+            type="button"
+            class="successionPickerClose"
+            aria-label="关闭更多选择"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </header>
+        <div class="successionPickerToolbar">
+          <label class="successionPickerSearch">
+            <input
+              type="text"
+              value={search}
+              placeholder="搜索马娘或因子"
+              aria-label="搜索该位置的其他可能"
+              onInput={(event) => setSearch(event.currentTarget.value)}
+            />
+          </label>
+          <div class="successionPickerMeta">
+            <span>共 {filtered.length} 种可能</span>
+            {search ? (
+              <button type="button" onClick={() => setSearch("")}>
+                清空搜索
+              </button>
+            ) : null}
+          </div>
+        </div>
+        {displayed.length ? (
+          <div
+            class="successionAlternativesGrid"
+            ref={gridRef}
+            onScroll={handleGridScroll}
+          >
+            {displayed.map((alt, index) => {
+              const diff =
+                currentCompatibility !== undefined
+                  ? alt.compatibility - currentCompatibility
+                  : 0;
+              const probDiff =
+                currentOverallProbability !== undefined
+                  ? alt.overallProbability - currentOverallProbability
+                  : 0;
+              const showProbDiff =
+                !alt.isCurrent && Math.abs(probDiff) >= 0.00005;
+              const parentDemandEntries =
+                alt.position.generation === 1
+                  ? ALL_APTITUDES.filter(
+                      (type) => (alt.trainingDemand[type] || 0) > 0,
+                    )
+                  : [];
+              const canPickThisUma =
+                Boolean(onSelectSlotUma) &&
+                (!alt.isCurrent || hasMultipleCurrent);
+              return (
+                <div
+                  key={`alt-uma:${alt.uma.id}`}
+                  class={`successionAlternativeCard${alt.isCurrent ? " isCurrent" : ""}`}
+                >
+                  <div class="successionAlternativeHead">
+                    <div class="successionAlternativeIdentity">
+                      <span class="successionAlternativeRank">#{index + 1}</span>
+                      <UmaPortrait uma={alt.uma} />
+                      <div class="successionAlternativeMeta">
+                        <div class="successionAlternativeTitleRow">
+                          <strong>{alt.uma.name}</strong>
+                          {alt.isCurrent ? (
+                            <span class="successionAlternativeCurrentBadge">
+                              当前方案
+                            </span>
+                          ) : null}
+                          {alt.inRaceFactorJump ? (
+                            <span class="successionAlternativeJumpBadge">
+                              局内 {APTITUDE_LABELS[alt.inRaceFactorJump.type]}{" "}
+                              {rankLabel(alt.inRaceFactorJump.fromRank)}→
+                              {rankLabel(alt.inRaceFactorJump.toRank)}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div class="successionAlternativeStats">
+                          <span>
+                            达成率{" "}
+                            <b class="prob">
+                              {(alt.overallProbability * 100).toFixed(2)}%
+                            </b>
+                            {showProbDiff ? (
+                              <em class={probDiff > 0 ? "pos" : "neg"}>
+                                ({probDiff > 0 ? "+" : ""}
+                                {(probDiff * 100).toFixed(2)}%)
+                              </em>
+                            ) : null}
+                          </span>
+                          <span>
+                            相性 <b class="compat">{alt.compatibility}</b>
+                            {!alt.isCurrent && diff !== 0 ? (
+                              <em class={diff > 0 ? "pos" : "neg"}>
+                                ({diff > 0 ? `+${diff}` : diff})
+                              </em>
+                            ) : null}
+                          </span>
+                          <span>共同 G1 {alt.g1Count}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="successionAlternativeBadge">
+                      <CompleteDesignFactorBadge position={alt.position} />
+                    </div>
+                  </div>
+
+                  <div class="successionAlternativeBody">
+                    {alt.position.generation === 2 ? (
+                      <CompleteDesignUpstreamRequirements
+                        position={alt.position}
+                      />
+                    ) : parentDemandEntries.length > 0 ? (
+                      <div class="successionUpstreamRequirements">
+                        <div class="successionCombinedRequirement">
+                          <small>父辈+祖辈共需</small>
+                          <span>
+                            {parentDemandEntries.map((type) => (
+                              <b key={type}>
+                                {APTITUDE_LABELS[type]} ≥
+                                {alt.trainingDemand[type]}★
+                              </b>
+                            ))}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div class="successionUpstreamRequirements">
+                        <em>无额外要求</em>
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="successionAlternativeActions">
+                    {canPickThisUma ? (
+                      <button
+                        type="button"
+                        class="successionAlternativeSelectBtn"
+                        onClick={() => {
+                          onSelectSlotUma!(alt.slot, alt.uma.id);
+                          onClose();
+                        }}
+                      >
+                        选用此位
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+            {hasMore ? (
+              <div
+                class="successionAlternativesLoadMore"
+                ref={loadMoreRef}
+                aria-hidden="true"
+              >
+                <span>正在加载更多…</span>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div class="successionPickerEmpty">
+            <strong>暂无其他可行方案</strong>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function CompleteDesignCandidateIdentity({
+  position,
+}: {
+  position: CompleteDesignPosition;
+}) {
+  const isLockedTrained = Boolean(position.trainedFill);
   return (
     <div class="successionCandidateOption">
       <div class="successionCandidateOptionIdentity">
         <UmaPortrait uma={position.uma} />
         <span class="successionCandidateIdentity">
           <strong>{position.uma?.name || "没有可用马娘"}</strong>
+          {position.trainedFill && (
+            <small class="successionCandidateCapturedSource">已育成</small>
+          )}
           {position.uma && position.compatibility !== undefined && (
             <small
               class="successionCandidateCompatibility"
@@ -2883,10 +3776,10 @@ function CompleteDesignCandidateIdentity({
               相性 <b>{position.compatibility}</b>
             </small>
           )}
-          {position.inRaceFactorJump && (
+          {position.inRaceFactorJump && !isLockedTrained && (
             <small
               class="successionCandidateJumpRequirement"
-              title="该马娘需要在育成局内触发对应红因子，将适性提升到 A 后才能产出该红因子"
+              title="育成中触发继承把该适性跳到 A 后，才能产出这个红因子"
             >
               <strong>需要局内</strong>
               <span>{APTITUDE_LABELS[position.inRaceFactorJump.type]}</span>
@@ -2896,22 +3789,6 @@ function CompleteDesignCandidateIdentity({
             </small>
           )}
         </span>
-        {position.uma && (
-          <button
-            type="button"
-            class="successionCandidateBlacklist"
-            disabled={position.fixed}
-            title={position.fixed ? "固定马娘不能加入黑名单" : undefined}
-            aria-label={
-              position.fixed
-                ? `${position.uma.name}是固定马娘`
-                : `将${position.uma.name}加入黑名单`
-            }
-            onClick={() => onExcludeUma(position.uma!.id)}
-          >
-            {position.fixed ? "已固定" : "加入黑名单"}
-          </button>
-        )}
       </div>
       <CompleteDesignUpstreamRequirements position={position} />
     </div>
@@ -2920,19 +3797,41 @@ function CompleteDesignCandidateIdentity({
 
 function CompleteDesignPositionCard({
   position,
-  onExcludeUma,
+  design,
+  onOpenAlternatives,
 }: {
   position: CompleteDesignPosition;
-  onExcludeUma: (umaId: number) => void;
+  design: CompleteFactorDesign;
+  onOpenAlternatives?: (
+    position: CompleteDesignPosition,
+    design: CompleteFactorDesign,
+  ) => void;
 }) {
   const alternatives = position.alternatives?.length
     ? position.alternatives
     : [position];
   const multiple = alternatives.length > 1;
+  const isLockedCharacter = Boolean(position.fixed || position.trainedFill);
+  const canShowMoreChoices =
+    Boolean(position.uma) &&
+    Boolean(onOpenAlternatives) &&
+    (position.generation === 1 || position.generation === 2) &&
+    !isLockedCharacter;
   return (
     <article class={position.uma ? "" : "missing"}>
       <header>
-        <b>{position.code}</b>
+        <span class="successionCandidateCodeGroup">
+          <b>{position.code}</b>
+          {isLockedCharacter && (
+            <span
+              class="successionCandidateLockedBadge"
+              title="已在上方锁定该位置"
+            >
+              <LockIcon />
+              已锁定
+            </span>
+          )}
+        </span>
         <div class="successionCandidateHeaderMeta">
           {multiple && (
             <small>
@@ -2940,6 +3839,19 @@ function CompleteDesignPositionCard({
             </small>
           )}
           <CompleteDesignFactorBadge position={position} />
+          {canShowMoreChoices && (
+            <button
+              type="button"
+              class="successionCandidateBlacklist"
+              aria-label={`查看${position.code}位更多选择`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpenAlternatives!(position, design);
+              }}
+            >
+              更多选择
+            </button>
+          )}
         </div>
       </header>
       {multiple ? (
@@ -2950,18 +3862,12 @@ function CompleteDesignPositionCard({
               key={`${alternative.uma?.id || 0}:${index}`}
             >
               {index > 0 && <strong class="successionCandidateOr">或</strong>}
-              <CompleteDesignCandidateIdentity
-                position={alternative}
-                onExcludeUma={onExcludeUma}
-              />
+              <CompleteDesignCandidateIdentity position={alternative} />
             </div>
           ))}
         </div>
       ) : (
-        <CompleteDesignCandidateIdentity
-          position={position}
-          onExcludeUma={onExcludeUma}
-        />
+        <CompleteDesignCandidateIdentity position={position} />
       )}
     </article>
   );
@@ -2970,11 +3876,14 @@ function CompleteDesignPositionCard({
 function CompleteDesignBranchTree({
   branch,
   design,
-  onExcludeUma,
+  onOpenAlternatives,
 }: {
   branch: BranchKey;
   design: CompleteFactorDesign;
-  onExcludeUma: (umaId: number) => void;
+  onOpenAlternatives?: (
+    position: CompleteDesignPosition,
+    design: CompleteFactorDesign,
+  ) => void;
 }) {
   const codes = branch === "paternal" ? ["A", "AA", "AB"] : ["B", "BA", "BB"];
   const positions = codes.map((code) =>
@@ -3000,7 +3909,8 @@ function CompleteDesignBranchTree({
         <div class="successionRequirementTreeRoot successionCompleteGeneration generation1">
           <CompleteDesignPositionCard
             position={parent!}
-            onExcludeUma={onExcludeUma}
+            design={design}
+            onOpenAlternatives={onOpenAlternatives}
           />
         </div>
         <div class="successionRequirementTreeChildren">
@@ -3011,7 +3921,8 @@ function CompleteDesignBranchTree({
             >
               <CompleteDesignPositionCard
                 position={position!}
-                onExcludeUma={onExcludeUma}
+                design={design}
+                onOpenAlternatives={onOpenAlternatives}
               />
             </div>
           ))}
@@ -3026,19 +3937,9 @@ const COMPLETE_DESIGN_BRANCH_CODES: Record<BranchKey, string[]> = {
   maternal: ["B", "BA", "BB"],
 };
 
-function visibleCompleteDesignBranches(
-  design: CompleteFactorDesign,
+export function visibleCompleteDesignBranches(
+  _design: CompleteFactorDesign,
 ): BranchKey[] {
-  const branchFullyFixed = (branch: BranchKey) =>
-    COMPLETE_DESIGN_BRANCH_CODES[branch].every(
-      (code) =>
-        design.positions.find((position) => position.code === code)?.fixed,
-    );
-  const paternalFixed = branchFullyFixed("paternal");
-  const maternalFixed = branchFullyFixed("maternal");
-  if (paternalFixed && maternalFixed) return [];
-  if (paternalFixed) return ["maternal"];
-  if (maternalFixed) return ["paternal"];
   return ["paternal", "maternal"];
 }
 
@@ -3047,13 +3948,16 @@ function CompleteDesignResult({
   design,
   probability,
   probabilityTargets,
-  onExcludeUma,
+  onOpenAlternatives,
 }: {
   rank: number;
   design: CompleteFactorDesign;
   probability?: number;
   probabilityTargets: Array<{ type: FactorKey; rank: number }>;
-  onExcludeUma: (umaId: number) => void;
+  onOpenAlternatives?: (
+    position: CompleteDesignPosition,
+    design: CompleteFactorDesign,
+  ) => void;
 }) {
   const visibleBranches = visibleCompleteDesignBranches(design);
   const visibleCodes = new Set(
@@ -3093,7 +3997,7 @@ function CompleteDesignResult({
             <CompleteDesignBranchTree
               branch={branch}
               design={design}
-              onExcludeUma={onExcludeUma}
+              onOpenAlternatives={onOpenAlternatives}
               key={branch}
             />
           ))
@@ -3347,12 +4251,30 @@ export function SuccessionPlanner() {
   const [calculationStage, setCalculationStage] = useState(0);
   const [completedCalculation, setCompletedCalculation] =
     useState<CompletedCalculation>();
+  const [calculationSettingsOpen, setCalculationSettingsOpen] = useState(false);
+  const [alternativesTarget, setAlternativesTarget] = useState<{
+    position: CompleteDesignPosition;
+    design: CompleteFactorDesign;
+  } | null>(null);
+  const [calculationResultVisibleCount, setCalculationResultVisibleCount] =
+    useState(CALCULATION_RESULT_LAZY_BATCH);
+  const resultsLoadMoreRef = useRef<HTMLDivElement | null>(null);
   const [draggedLineageSlot, setDraggedLineageSlot] =
     useState<LineageSlot | null>(null);
   const [lineageDropSlot, setLineageDropSlot] = useState<LineageSlot | null>(
     null,
   );
   const calculationRunToken = useRef(0);
+  const pendingRecalculationRef = useRef(false);
+
+  useEffect(() => {
+    if (!calculationSettingsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCalculationSettingsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [calculationSettingsOpen]);
 
   useEffect(() => {
     try {
@@ -3461,13 +4383,41 @@ export function SuccessionPlanner() {
         : minimums,
     };
   };
-  const commonG1Count = (first: Route, second: Route) => {
-    if (first.id === "none" || second.id === "none") return 0;
-    return first.id === second.id ? first.g1Count : DIFFERENT_ROUTE_COMMON_G1;
-  };
+  const commonG1Count = cachedCommonG1Count;
   const targetInheritanceAllocations = target
     ? inheritanceAllocation(target, inheritanceAptitudes, inheritanceTargets)
     : [];
+  const probabilityTargetTypes = inheritanceAptitudes;
+  const guaranteedFactorDemand: FactorDemand = Object.fromEntries(
+    targetInheritanceAllocations.map((item) => [item.type, item.stars]),
+  );
+  const probabilityRequiredRaises = useMemo(() => {
+    const raises: Partial<Record<FactorKey, number>> = {};
+    if (!target) return raises;
+    const guaranteedRanks = new Map(
+      inheritanceAllocation(
+        target,
+        inheritanceAptitudes,
+        inheritanceTargets,
+      ).map((item) => [item.type, item.target]),
+    );
+    probabilityTargetTypes.forEach((type) => {
+      const guaranteedRank =
+        guaranteedRanks.get(type) || target.aptitudes[type];
+      const probabilityTarget = Math.max(
+        guaranteedRank,
+        probabilityTargetRanks[type] || guaranteedRank,
+      );
+      raises[type] = Math.max(0, probabilityTarget - guaranteedRank);
+    });
+    return raises;
+  }, [
+    targetId,
+    inheritanceAptitudes.join("|"),
+    probabilityTargetTypes.join("|"),
+    JSON.stringify(inheritanceTargets),
+    JSON.stringify(probabilityTargetRanks),
+  ]);
   const rawTargetFactorPlanEnumerator = useMemo(
     () =>
       calculationReady
@@ -3523,26 +4473,7 @@ export function SuccessionPlanner() {
     JSON.stringify(inheritanceTargets),
   ]);
 
-  const relationScore = (...ids: number[]) => {
-    if (
-      !ids.length ||
-      ids.some((value) => !value) ||
-      new Set(ids).size !== ids.length
-    ) {
-      return 0;
-    }
-    const relationSets = ids.map(
-      (id) => new Set(umaById.get(id)?.relationTypes || []),
-    );
-    if (relationSets.some((set) => !set.size)) return 0;
-    const shared = [...relationSets[0]].filter((type) =>
-      relationSets.slice(1).every((set) => set.has(type)),
-    );
-    return shared.reduce(
-      (total, type) => total + (data.relationPoints[String(type)] || 0),
-      0,
-    );
-  };
+  const relationScore = cachedRelationScore;
 
   const parentPairScore = (
     firstId: number,
@@ -3777,6 +4708,26 @@ export function SuccessionPlanner() {
             generation: index === 0 ? 1 : 2,
             uma: trainedUmas[index]!,
             factor: trainedMembers[index].factor,
+            trainedFill:
+              index === 0
+                ? {
+                    selfFactor: trainedParent.self.factor,
+                    parents: [
+                      {
+                        code: SLOT_CODES[grandparents[0]],
+                        name: trainedUmas[1]!.name,
+                        factor: trainedParent.parents[0].factor,
+                      },
+                      {
+                        code: SLOT_CODES[grandparents[1]],
+                        name: trainedUmas[2]!.name,
+                        factor: trainedParent.parents[1].factor,
+                      },
+                    ],
+                  }
+                : {
+                    selfFactor: trainedMembers[index].factor,
+                  },
             fixed: true,
             requiresUma: true,
           })),
@@ -3841,21 +4792,6 @@ export function SuccessionPlanner() {
         toRank: 7,
       };
     };
-    const candidateCanProduceConfiguredFactor = (
-      slot: LineageSlot,
-      candidate: SuccessionUma,
-    ) =>
-      inheritanceAptitudes.some((type) => {
-        const requirement = factorRequirementForCandidate(
-          slot,
-          candidate,
-          type,
-        );
-        return (
-          !requirement.impossible.length &&
-          demandSlotCount(requirement.demand) <= MAX_INHERITANCE_SLOTS
-        );
-      });
     const buildCandidateList = (
       slot: LineageSlot,
       allowedFixedUmas?: SuccessionUma[],
@@ -3884,14 +4820,6 @@ export function SuccessionPlanner() {
             allowedFixedUmas?.length === 2 &&
             !allowedFixedUmas.some((uma) => uma.id === candidate.id)
           ) {
-            return false;
-          }
-          if (
-            assignment.unconstrained &&
-            candidateCanProduceConfiguredFactor(slot, candidate)
-          ) {
-            // “自由”是该马娘无法产出任何目标红因子时的兜底，不与
-            // 可产出的具体红因子方案一起参与同概率候选。
             return false;
           }
           const requirement = factorRequirementForCandidate(
@@ -4051,9 +4979,11 @@ export function SuccessionPlanner() {
       if (fixedGrandparents.length === 2) return candidates;
       const assignment = effectiveAssignmentForSlot(slot);
       const slotSetting = routeSettingForSlot(slot);
+      const parentSetting = routeSettingForSlot(parent, parentUma.id);
       const relevantTypes = [
         ...new Set([
           ...slotSetting.route.aptitudes,
+          ...(assignment.unconstrained ? parentSetting.route.aptitudes : []),
           ...(assignment.unconstrained ? [] : [assignment.type]),
         ]),
       ];
@@ -4143,6 +5073,29 @@ export function SuccessionPlanner() {
       const secondGrandparentById = new Map(
         secondCandidates.map((uma) => [uma.id, uma]),
       );
+      const hasTrainedGrandparent =
+        Boolean(trainedUmaSettings[grandparents[0]]) ||
+        Boolean(trainedUmaSettings[grandparents[1]]);
+      if (hasTrainedGrandparent) {
+        const leftLockedId =
+          trainedUmaSettings[grandparents[0]]?.self.umaId ||
+          lineage[grandparents[0]];
+        const rightLockedId =
+          trainedUmaSettings[grandparents[1]]?.self.umaId ||
+          lineage[grandparents[1]];
+        const leftPool = leftLockedId
+          ? firstCandidates.filter((uma) => uma.id === leftLockedId)
+          : firstCandidates;
+        const rightPool = rightLockedId
+          ? secondCandidates.filter((uma) => uma.id === rightLockedId)
+          : secondCandidates;
+        for (const firstUma of leftPool) {
+          for (const secondUma of rightPool) {
+            if (firstUma.id !== secondUma.id) yield [firstUma, secondUma];
+          }
+        }
+        return;
+      }
       if (fixedGrandparents.length === 1) {
         const fixedUma = fixedGrandparents[0];
         const fixedAsFirst = firstGrandparentById.get(fixedUma.id);
@@ -4205,50 +5158,114 @@ export function SuccessionPlanner() {
 
     const strategies: BranchFactorStrategy[] = [];
     const seenStrategies = new Set<string>();
+    const candidateReqCache = new Map<
+      string,
+      ReturnType<typeof factorDemandForUma>
+    >();
+    const cachedFactorRequirementForCandidate = (
+      slot: LineageSlot,
+      uma: SuccessionUma,
+      factor?: FactorKey,
+    ) => {
+      const key = `${slot}:${uma.id}:${factor || ""}`;
+      const existing = candidateReqCache.get(key);
+      if (existing) return existing;
+      const computed = factorRequirementForCandidate(slot, uma, factor);
+      candidateReqCache.set(key, computed);
+      return computed;
+    };
+    const parentAssignment = effectiveAssignmentForSlot(parent);
+    const baseGrandparentAssignments = grandparents.map((slot) =>
+      effectiveAssignmentForSlot(slot),
+    );
+    const grandparentAssignmentOrders =
+      !fixedGrandparents.length && !grandparentAssignmentsEquivalent
+        ? [
+            baseGrandparentAssignments,
+            [baseGrandparentAssignments[1], baseGrandparentAssignments[0]],
+          ]
+        : [baseGrandparentAssignments];
+    const trainedGreatSlots: Array<FactorAssignment | undefined> =
+      grandparents.flatMap((slot) => {
+        const trained = trainedUmaSettings[slot];
+        return trained
+          ? [
+              {
+                type: trained.parents[0].factor.type,
+                stars: trained.parents[0].factor.stars,
+              },
+              {
+                type: trained.parents[1].factor.type,
+                stars: trained.parents[1].factor.stars,
+              },
+            ]
+          : [undefined, undefined];
+      });
+    const buildGreatPairChoices = (
+      gpDemand: FactorDemand,
+      locked0: FactorAssignment | undefined,
+      locked1: FactorAssignment | undefined,
+      types: FactorKey[],
+    ): Array<[FactorAssignment, FactorAssignment]> => {
+      const fallback: FactorAssignment = {
+        type: "turf",
+        stars: 3,
+        free: true,
+        unconstrained: true,
+      };
+      const pool: FactorAssignment[] = types.length
+        ? types.map((type) => ({ type, stars: 3 as const }))
+        : [fallback];
+      const pairs: Array<[FactorAssignment, FactorAssignment]> = [];
+      if (locked0 && locked1) {
+        pairs.push([locked0, locked1]);
+      } else if (locked0) {
+        for (let i = 0; i < pool.length; i += 1) {
+          pairs.push([locked0, pool[i]]);
+        }
+      } else if (locked1) {
+        for (let i = 0; i < pool.length; i += 1) {
+          pairs.push([pool[i], locked1]);
+        }
+      } else {
+        for (let i = 0; i < pool.length; i += 1) {
+          for (let j = i; j < pool.length; j += 1) {
+            pairs.push([pool[i], pool[j]]);
+          }
+        }
+      }
+      return pairs.filter(
+        (pair) => demandSlotCount(remainingFactorDemand(gpDemand, pair)) <= 4,
+      );
+    };
+
     for (const parentUma of candidateLists[0]) {
+      const parentRequirement = cachedFactorRequirementForCandidate(
+        parent,
+        parentUma,
+        parentAssignment.unconstrained ? undefined : parentAssignment.type,
+      );
+      if (
+        parentRequirement.impossible.length ||
+        demandSlotCount(parentRequirement.demand) > MAX_INHERITANCE_SLOTS
+      ) {
+        continue;
+      }
+
+      const usefulFreeTypes = ALL_APTITUDES.filter(
+        (type) => (parentRequirement.demand[type] || 0) > 0,
+      );
       for (const [firstGrandparent, secondGrandparent] of grandparentPairs(
         parentUma,
       )) {
         const directUmas = [parentUma, firstGrandparent, secondGrandparent];
-        if (new Set(directUmas.map((uma) => uma.id)).size !== 3) continue;
-
-        const parentAssignment = effectiveAssignmentForSlot(parent);
         if (
-          parentAssignment.unconstrained &&
-          candidateCanProduceConfiguredFactor(parent, parentUma)
+          parentUma.id === firstGrandparent.id ||
+          parentUma.id === secondGrandparent.id ||
+          firstGrandparent.id === secondGrandparent.id
         ) {
           continue;
         }
-        const parentRequirement = factorRequirementForCandidate(
-          parent,
-          parentUma,
-          parentAssignment.unconstrained
-            ? undefined
-            : parentAssignment.type,
-        );
-        if (
-          parentRequirement.impossible.length ||
-          demandSlotCount(parentRequirement.demand) > MAX_INHERITANCE_SLOTS
-        ) {
-          continue;
-        }
-
-        const usefulFreeTypes = ALL_APTITUDES.filter(
-          (type) => (parentRequirement.demand[type] || 0) > 0,
-        );
-        const baseGrandparentAssignments = grandparents.map(
-          (slot) => effectiveAssignmentForSlot(slot),
-        );
-        const grandparentAssignmentOrders =
-          !fixedGrandparents.length && !grandparentAssignmentsEquivalent
-            ? [
-                baseGrandparentAssignments,
-                [
-                  baseGrandparentAssignments[1],
-                  baseGrandparentAssignments[0],
-                ],
-              ]
-            : [baseGrandparentAssignments];
         for (const grandparentAssignments of grandparentAssignmentOrders) {
           const grandparentFactorChoices = grandparentAssignments.map(
             (assignment) => {
@@ -4261,17 +5278,17 @@ export function SuccessionPlanner() {
               ];
             },
           );
-          let resolvedGrandparentAssignments: FactorAssignment[] | undefined;
-          let grandparentRequirements:
-            | ReturnType<typeof factorDemandForUma>[]
-            | undefined;
-          let parentRemaining: FactorDemand | undefined;
-          let bestAssignmentScore = Number.POSITIVE_INFINITY;
+          const candidateGrandparentAssignments: Array<{
+            assignments: FactorAssignment[];
+            requirements: ReturnType<typeof factorDemandForUma>[];
+            remaining: FactorDemand;
+            score: number;
+          }> = [];
           grandparentFactorChoices[0].forEach((firstFactor) => {
             grandparentFactorChoices[1].forEach((secondFactor) => {
               const assignments = [firstFactor, secondFactor];
               const requirements = grandparents.map((_, index) => {
-                return factorRequirementForCandidate(
+                return cachedFactorRequirementForCandidate(
                   grandparents[index],
                   directUmas[index + 1],
                   assignments[index].unconstrained
@@ -4300,14 +5317,81 @@ export function SuccessionPlanner() {
                   (total, item) => total + demandSlotCount(item.demand),
                   0,
                 );
-              if (score >= bestAssignmentScore) return;
-              bestAssignmentScore = score;
-              resolvedGrandparentAssignments = assignments;
-              grandparentRequirements = requirements;
-              parentRemaining = remaining;
+              candidateGrandparentAssignments.push({
+                assignments,
+                requirements,
+                remaining,
+                score,
+              });
             });
           });
+          if (!candidateGrandparentAssignments.length) {
+            continue;
+          }
+          candidateGrandparentAssignments.sort(
+            (left, right) => left.score - right.score,
+          );
+
+          let resolvedGrandparentAssignments: FactorAssignment[] | undefined;
+          let grandparentRequirements:
+            | ReturnType<typeof factorDemandForUma>[]
+            | undefined;
+          let parentRemaining: FactorDemand | undefined;
+          let greatAssignments: FactorAssignment[] | undefined;
+
+          for (const candidateAssignment of candidateGrandparentAssignments) {
+            const candidateRemaining = candidateAssignment.remaining;
+            const candidateReqs = candidateAssignment.requirements;
+            const gp0Types = ALL_APTITUDES.filter(
+              (type) =>
+                Boolean(candidateRemaining[type]) ||
+                Boolean(candidateReqs[0]!.demand[type]),
+            );
+            const gp1Types = ALL_APTITUDES.filter(
+              (type) =>
+                Boolean(candidateRemaining[type]) ||
+                Boolean(candidateReqs[1]!.demand[type]),
+            );
+            const gp0Pairs = buildGreatPairChoices(
+              candidateReqs[0]!.demand,
+              trainedGreatSlots[0],
+              trainedGreatSlots[1],
+              gp0Types,
+            );
+            let matchedGreat: FactorAssignment[] | undefined;
+            if (gp0Pairs.length) {
+              const gp1Pairs = buildGreatPairChoices(
+                candidateReqs[1]!.demand,
+                trainedGreatSlots[2],
+                trainedGreatSlots[3],
+                gp1Types,
+              );
+              if (gp1Pairs.length) {
+                outerGreat: for (const p0 of gp0Pairs) {
+                  const remAfter0 = remainingFactorDemand(
+                    candidateRemaining,
+                    p0,
+                  );
+                  if (demandSlotCount(remAfter0) > 2) continue;
+                  for (const p1 of gp1Pairs) {
+                    if (demandSatisfied(remAfter0, p1)) {
+                      matchedGreat = [p0[0], p0[1], p1[0], p1[1]];
+                      break outerGreat;
+                    }
+                  }
+                }
+              }
+            }
+            if (matchedGreat) {
+              resolvedGrandparentAssignments = candidateAssignment.assignments;
+              grandparentRequirements = candidateReqs;
+              parentRemaining = candidateRemaining;
+              greatAssignments = matchedGreat;
+              break;
+            }
+          }
           if (
+            !greatAssignments ||
             !resolvedGrandparentAssignments ||
             !grandparentRequirements ||
             !parentRemaining
@@ -4315,72 +5399,71 @@ export function SuccessionPlanner() {
             continue;
           }
 
-          const universe = [
-            ...inheritanceAptitudes,
-            ...ALL_APTITUDES.filter(
-              (type) =>
-                Boolean(parentRemaining[type]) ||
-                grandparentRequirements.some((item) =>
-                  Boolean(item.demand[type]),
-                ),
-            ),
-          ].filter((type, index, values) => values.indexOf(type) === index);
-          let greatAssignments: FactorAssignment[] | undefined =
-            universe.length
-              ? undefined
-              : Array.from({ length: 4 }, () => ({
-                  type: "turf" as const,
-                  stars: 3 as const,
-                  free: true,
-                  unconstrained: true,
-                }));
-          const visitGreatAssignments = (types: FactorKey[]) => {
-            if (greatAssignments) return;
-            if (types.length < 4) {
-              universe.forEach((type) =>
-                visitGreatAssignments([...types, type]),
-              );
-              return;
-            }
-            const assignments = types.map((type) => ({
-              type,
-              stars: 3 as const,
-            }));
-            if (!demandSatisfied(parentRemaining, assignments)) return;
-            const ancestorsFit = grandparents.every((_, index) => {
-              const remaining = remainingFactorDemand(
-                grandparentRequirements[index].demand,
-                assignments.slice(index * 2, index * 2 + 2),
-              );
-              return demandSlotCount(remaining) <= 4;
-            });
-            if (ancestorsFit) greatAssignments = assignments;
-          };
-          visitGreatAssignments([]);
-          if (!greatAssignments) continue;
-
           const positions: CompleteDesignPosition[] = slots.map(
             (slot, index) => {
               const factor =
                 index === 0
                   ? parentAssignment
                   : resolvedGrandparentAssignments![index - 1];
+              const directUma = directUmas[index];
+              const trainedSlot =
+                index > 0 ? trainedUmaSettings[slot] : undefined;
+              const matchedTrainedSlot =
+                trainedSlot && trainedSlot.self.umaId === directUma.id
+                  ? trainedSlot
+                  : undefined;
               return {
                 code: SLOT_CODES[slot],
                 generation: index === 0 ? 1 : 2,
-                uma: directUmas[index],
+                uma: directUma,
                 factor,
+                ...(matchedTrainedSlot
+                  ? {
+                      trainedFill: {
+                        selfFactor: matchedTrainedSlot.self.factor,
+                        parents: [
+                          {
+                            code: `${SLOT_CODES[slot]}A`,
+                            name:
+                              umaById.get(matchedTrainedSlot.parents[0].umaId)
+                                ?.name || "",
+                            factor: matchedTrainedSlot.parents[0].factor,
+                          },
+                          {
+                            code: `${SLOT_CODES[slot]}B`,
+                            name:
+                              umaById.get(matchedTrainedSlot.parents[1].umaId)
+                                ?.name || "",
+                            factor: matchedTrainedSlot.parents[1].factor,
+                          },
+                        ] as [
+                          {
+                            code: string;
+                            name: string;
+                            factor: { type: FactorKey; stars: 1 | 2 | 3 };
+                          },
+                          {
+                            code: string;
+                            name: string;
+                            factor: { type: FactorKey; stars: 1 | 2 | 3 };
+                          },
+                        ],
+                      },
+                    }
+                  : {}),
                 fixed:
                   index === 0
                     ? Boolean(lineage[parent])
                     : fixedGrandparentIds.has(directUmas[index].id) ||
                       Boolean(trainedUmaSettings[slot]),
                 requiresUma: true,
-                inRaceFactorJump: inRaceFactorJumpForCandidate(
-                  slot,
-                  directUmas[index],
-                  factor,
-                ),
+                inRaceFactorJump: matchedTrainedSlot
+                  ? undefined
+                  : inRaceFactorJumpForCandidate(
+                      slot,
+                      directUmas[index],
+                      factor,
+                    ),
               };
             },
           );
@@ -4416,13 +5499,14 @@ export function SuccessionPlanner() {
             positions,
             cumulativeRequirements: grandparents.map((slot, index) => ({
               code: SLOT_CODES[slot],
-              demand: grandparentRequirements[index].demand,
+              demand: grandparentRequirements![index]!.demand,
             })),
+            parentDemand: parentRequirement.demand,
             greatFactorRequirements: {
               parent: parentRemaining,
               grandparents: [
-                grandparentRequirements[0].demand,
-                grandparentRequirements[1].demand,
+                grandparentRequirements![0]!.demand,
+                grandparentRequirements![1]!.demand,
               ],
             },
           });
@@ -4447,7 +5531,11 @@ export function SuccessionPlanner() {
     ) => {
       const { parent, grandparents } = branchConfigs[branch];
       const slots: LineageSlot[] = [parent, ...grandparents];
-      const freeFactorTypes = [...inheritanceAptitudes];
+      const hasTrainedSettings = Object.keys(trainedUmaSettings).length > 0;
+      const freeFactorTypes = inheritanceAptitudes.filter(
+        (type) =>
+          (probabilityRequiredRaises[type] || 0) > 0 || hasTrainedSettings,
+      );
       const freeAssignmentOrder = (assignment: FactorAssignment) =>
         assignment.unconstrained
           ? ALL_APTITUDES.length
@@ -4537,37 +5625,7 @@ export function SuccessionPlanner() {
     excludedUmaIds.join("|"),
     branchesInterchangeable,
     JSON.stringify(trainedUmaSettings),
-  ]);
-  const probabilityTargetTypes = inheritanceAptitudes;
-  const guaranteedFactorDemand: FactorDemand = Object.fromEntries(
-    targetInheritanceAllocations.map((item) => [item.type, item.stars]),
-  );
-  const probabilityRequiredRaises = useMemo(() => {
-    const raises: Partial<Record<FactorKey, number>> = {};
-    if (!target) return raises;
-    const guaranteedRanks = new Map(
-      inheritanceAllocation(
-        target,
-        inheritanceAptitudes,
-        inheritanceTargets,
-      ).map((item) => [item.type, item.target]),
-    );
-    probabilityTargetTypes.forEach((type) => {
-      const guaranteedRank =
-        guaranteedRanks.get(type) || target.aptitudes[type];
-      const probabilityTarget = Math.max(
-        guaranteedRank,
-        probabilityTargetRanks[type] || guaranteedRank,
-      );
-      raises[type] = Math.max(0, probabilityTarget - guaranteedRank);
-    });
-    return raises;
-  }, [
-    targetId,
-    inheritanceAptitudes.join("|"),
-    probabilityTargetTypes.join("|"),
-    JSON.stringify(inheritanceTargets),
-    JSON.stringify(probabilityTargetRanks),
+    JSON.stringify(probabilityRequiredRaises),
   ]);
   const optimalCompleteDesign = useMemo(() => {
     if (!calculationReady || !validCompleteDesigns.length) {
@@ -4673,6 +5731,13 @@ export function SuccessionPlanner() {
           if (position.generation !== 2) return position;
           const requirements = groupedGreatRequirements[grandparentIndex];
           grandparentIndex += 1;
+          if (position.trainedFill) {
+            return {
+              ...position,
+              minimumDemand: {},
+              cumulativeDemand: {},
+            };
+          }
           return {
             ...position,
             minimumDemand: requirements?.minimumDemand || {},
@@ -4813,81 +5878,177 @@ export function SuccessionPlanner() {
       branchSummaryCache[branch].set(strategy, summary);
       return summary;
     };
+    const compactBranchCache: Record<
+      BranchKey,
+      Map<BranchFactorStrategy[], Array<{
+        orderKey: string;
+        representative: BranchProbabilitySummary;
+        strategies: BranchFactorStrategy[];
+      }>>
+    > = {
+      paternal: new Map(),
+      maternal: new Map(),
+    };
     const compactBranch = (
       strategies: BranchFactorStrategy[],
       branch: BranchKey,
     ) => {
+      const cachedCompacted = compactBranchCache[branch].get(strategies);
+      if (cachedCompacted) return cachedCompacted;
       const { parent, grandparents } = branchConfigs[branch];
       const positionRoles = new Map<string, string>([
         [SLOT_CODES[parent], "P"],
         [SLOT_CODES[grandparents[0]], "G0"],
         [SLOT_CODES[grandparents[1]], "G1"],
       ]);
-      const resolvedOptionKey = (position: CompleteDesignPosition) =>
-        [
-          position.uma?.id || 0,
-          factorAssignmentKey(position.factor),
-          demandKey(position.minimumDemand || {}),
-          demandKey(position.cumulativeDemand || {}),
-        ].join("/");
       const summaries = new Map<
         string,
         {
           representative: BranchProbabilitySummary;
-          positionOptions: Map<
-            string,
-            Map<string, CompleteDesignPosition>
-          >;
+          strategies: BranchFactorStrategy[];
+          roleSignature: string;
+          activeVector: number[];
         }
       >();
       strategies.forEach((strategy) => {
         const summary = summarizeBranch(strategy, branch);
         if (!summary) return;
-        const resolved = resolvedPositions(strategy)
-          .filter((position) => position.generation <= 2)
+        const direct = strategy.positions.filter(
+          (position) => position.generation <= 2,
+        );
+        const roleEntries = direct
           .map((position) => {
-            const compatibility = summary.positionCompatibilities[position.code];
+            const compatibility =
+              summary.positionCompatibilities[position.code]?.total ?? -1;
+            const role = positionRoles.get(position.code) || "";
+            const fKey = factorAssignmentKey(position.factor);
+            const active =
+              !position.factor.unconstrained &&
+              probabilityTargetTypes.includes(position.factor.type);
             return {
-              ...position,
-              compatibility: compatibility?.total,
-              compatibilityTitle: compatibility?.formula,
+              role,
+              isParent: role === "P",
+              fKey,
+              fixed: position.fixed ? 1 : 0,
+              compatibility,
+              active,
+              sortKey: `${role}:${fKey}:${compatibility}:${position.fixed ? 1 : 0}`,
             };
-          });
-        // 在固定父辈下，祖辈身份不进入等价键；每个槽位的相性和因子
-        // 相同即可归为同一概率/展示组，具体马娘保留为“或”选项。
+          })
+          .sort((a, b) => a.sortKey.localeCompare(b.sortKey));
         const key = [
           String(summary.parentId).padStart(10, "0"),
-          ...resolved
-            .map((position) => {
-              const compatibility =
-                summary.positionCompatibilities[position.code]?.total ?? -1;
-              return `${positionRoles.get(position.code)}:${factorAssignmentKey(position.factor)}:${compatibility}`;
-            })
-            .sort(),
+          ...roleEntries.map((item) => item.sortKey),
         ].join("|");
         let group = summaries.get(key);
         if (!group) {
+          const parentEntry = roleEntries.find((item) => item.isParent);
+          const gpEntries = roleEntries
+            .filter((item) => !item.isParent)
+            .sort(
+              (a, b) =>
+                a.fKey.localeCompare(b.fKey) ||
+                b.compatibility - a.compatibility,
+            );
+          const canonicalEntries = parentEntry
+            ? [parentEntry, ...gpEntries]
+            : gpEntries;
+          const activeEntries = canonicalEntries.filter((item) => item.active);
+          const roleSignature = activeEntries.length
+            ? [
+                String(summary.parentId).padStart(10, "0"),
+                ...canonicalEntries.map(
+                  (item) => `${item.isParent ? "P" : "G"}:${item.fKey}`,
+                ),
+              ].join("|")
+            : `${String(summary.parentId).padStart(10, "0")}|NONE`;
+          const activeVector = activeEntries.length
+            ? activeEntries.map((item) => item.compatibility)
+            : [parentEntry?.compatibility ?? 0];
           group = {
             representative: summary,
-            positionOptions: new Map(),
+            strategies: [strategy],
+            roleSignature,
+            activeVector,
           };
           summaries.set(key, group);
+        } else {
+          group.strategies.push(strategy);
         }
-        resolved
-          .filter((position) => position.generation === 2)
-          .forEach((position) => {
-            let options = group!.positionOptions.get(position.code);
-            if (!options) {
-              options = new Map();
-              group!.positionOptions.set(position.code, options);
-            }
-            options.set(resolvedOptionKey(position), position);
-          });
       });
-      return [...summaries.entries()].map(([orderKey, group]) => ({
-        orderKey,
-        ...group,
-      }));
+
+      // Exact Pareto dominance pruning within the same (parentId, active factor roles):
+      // higher compatibility on every active target factor strictly improves or matches
+      // inheritance probability for every possible co-parent branch. When no active
+      // target factors exist on this branch, prefer higher parent compatibility.
+      const bySignature = new Map<
+        string,
+        Array<{
+          orderKey: string;
+          representative: BranchProbabilitySummary;
+          strategies: BranchFactorStrategy[];
+          activeVector: number[];
+        }>
+      >();
+      summaries.forEach((group, orderKey) => {
+        let list = bySignature.get(group.roleSignature);
+        if (!list) {
+          list = [];
+          bySignature.set(group.roleSignature, list);
+        }
+        list.push({
+          orderKey,
+          representative: group.representative,
+          strategies: group.strategies,
+          activeVector: group.activeVector,
+        });
+      });
+
+      const result: Array<{
+        orderKey: string;
+        representative: BranchProbabilitySummary;
+        strategies: BranchFactorStrategy[];
+      }> = [];
+      bySignature.forEach((list) => {
+        if (list.length <= 1) {
+          list.forEach(({ orderKey, representative, strategies: listStrats }) =>
+            result.push({ orderKey, representative, strategies: listStrats }),
+          );
+          return;
+        }
+        for (let i = 0; i < list.length; i += 1) {
+          const cand = list[i];
+          let dominated = false;
+          for (let j = 0; j < list.length; j += 1) {
+            if (i === j) continue;
+            const other = list[j];
+            let allGe = true;
+            let anyGt = false;
+            for (let k = 0; k < cand.activeVector.length; k += 1) {
+              if (other.activeVector[k] < cand.activeVector[k]) {
+                allGe = false;
+                break;
+              }
+              if (other.activeVector[k] > cand.activeVector[k]) {
+                anyGt = true;
+              }
+            }
+            if (allGe && anyGt) {
+              dominated = true;
+              break;
+            }
+          }
+          if (!dominated) {
+            result.push({
+              orderKey: cand.orderKey,
+              representative: cand.representative,
+              strategies: cand.strategies,
+            });
+          }
+        }
+      });
+      compactBranchCache[branch].set(strategies, result);
+      return result;
     };
 
     const probabilityCache = new Map<string, number>();
@@ -4912,6 +6073,9 @@ export function SuccessionPlanner() {
         } satisfies ProbabilityFactor;
       });
     };
+    const targetDemandForMinReq: FactorDemand = Object.fromEntries(
+      targetInheritanceAllocations.map((item) => [item.type, item.stars]),
+    );
     const buildRankedResult = (
       probability: number,
       plan: TargetFactorPlan,
@@ -4925,37 +6089,129 @@ export function SuccessionPlanner() {
         "mother",
       );
       const parentPairCompatibility = parentPair.total;
-      const materializeBranch = (group: BranchProbabilityGroup) =>
-        resolvedPositions(group.representative.strategy).map((position) => {
-          const detail =
-            group.representative.positionCompatibilities[position.code];
-          const compatibility =
-            detail?.total + (detail?.parent ? parentPairCompatibility : 0);
-          const compatibilityTitle = detail?.parent
-            ? `${detail.formula} + 父母基础相性 ${parentPair.base} + 双亲共同 G1 ${parentPair.g1Count} 场 × ${G1_COMPATIBILITY_POINTS} = ${compatibility}`
-            : detail?.formula;
-          const options = [
-            ...(group.positionOptions.get(position.code)?.values() || []),
-          ].sort((left, right) => (left.uma?.id || 0) - (right.uma?.id || 0));
-          return {
-            ...position,
-            compatibility,
-            compatibilityTitle,
-            ...(options.length > 1
-              ? {
-                  alternatives: options,
-                  alternativeCount: options.length,
-                }
-              : {}),
-          };
+      const toMinReqBranch = (
+        group: BranchProbabilityGroup,
+        branchKey: BranchKey,
+      ): MinimumRequirementBranchInput | null => {
+        const direct = resolvedPositions(group.representative.strategy);
+        const parentPos = direct.find((pos) => pos.generation === 1);
+        const gpPositions = direct.filter((pos) => pos.generation === 2);
+        if (!parentPos || gpPositions.length < 2) return null;
+        const gpSlots = branchConfigs[branchKey].grandparents;
+        const trainedGrandparentParents: MinimumRequirementBranchInput["trainedGrandparentParents"] =
+          [
+            trainedUmaSettings[gpSlots[0]]
+              ? [
+                  trainedUmaSettings[gpSlots[0]]!.parents[0].factor,
+                  trainedUmaSettings[gpSlots[0]]!.parents[1].factor,
+                ]
+              : undefined,
+            trainedUmaSettings[gpSlots[1]]
+              ? [
+                  trainedUmaSettings[gpSlots[1]]!.parents[0].factor,
+                  trainedUmaSettings[gpSlots[1]]!.parents[1].factor,
+                ]
+              : undefined,
+          ];
+        return {
+          parent: parentPos,
+          grandparents: [gpPositions[0], gpPositions[1]],
+          greatPositions: group.representative.strategy.positions.filter(
+            (pos) => pos.generation === 3,
+          ),
+          parentCareerDemand: group.representative.strategy.parentDemand || {},
+          trainedGrandparentParents,
+        };
+      };
+      const paternalMinBranch = toMinReqBranch(paternal, "paternal");
+      const maternalMinBranch = toMinReqBranch(maternal, "maternal");
+      const probabilityRaiseTypes = probabilityTargetTypes.filter(
+        (type) => (probabilityRequiredRaises[type] || 0) > 0,
+      );
+      const minReqByCode =
+        paternalMinBranch && maternalMinBranch
+          ? computeDesignMinimumRequirements({
+              targetDemand: targetDemandForMinReq,
+              probabilityRaiseTypes,
+              paternal: paternalMinBranch,
+              maternal: maternalMinBranch,
+            })
+          : {};
+      const resolvedOptionKey = (position: CompleteDesignPosition) =>
+        [
+          position.uma?.id || 0,
+          factorAssignmentKey(position.factor),
+          demandKey(position.minimumDemand || {}),
+          demandKey(position.cumulativeDemand || {}),
+        ].join("/");
+      const materializeBranch = (
+        group: BranchProbabilityGroup,
+        branchKey: BranchKey,
+      ) => {
+        const positionOptions = new Map<
+          string,
+          Map<string, CompleteDesignPosition>
+        >();
+        group.strategies.forEach((strategy) => {
+          const summary = summarizeBranch(strategy, branchKey);
+          if (!summary) return;
+          resolvedPositions(strategy)
+            .filter((pos) => pos.generation === 2)
+            .forEach((pos) => {
+              const comp = summary.positionCompatibilities[pos.code];
+              const enriched: CompleteDesignPosition = {
+                ...pos,
+                compatibility: comp?.total,
+                compatibilityTitle: comp?.formula,
+              };
+              let opts = positionOptions.get(pos.code);
+              if (!opts) {
+                opts = new Map();
+                positionOptions.set(pos.code, opts);
+              }
+              opts.set(resolvedOptionKey(enriched), enriched);
+            });
         });
+        return resolvedPositions(group.representative.strategy).map(
+          (position) => {
+            const detail =
+              group.representative.positionCompatibilities[position.code];
+            const compatibility =
+              detail?.total + (detail?.parent ? parentPairCompatibility : 0);
+            const compatibilityTitle = detail?.parent
+              ? `${detail.formula} + 父母基础相性 ${parentPair.base} + 双亲共同 G1 ${parentPair.g1Count} 场 × ${G1_COMPATIBILITY_POINTS} = ${compatibility}`
+              : detail?.formula;
+            const minimumRequirement = minReqByCode[position.code];
+            const options = [
+              ...(positionOptions.get(position.code)?.values() || []),
+            ]
+              .sort((left, right) => (left.uma?.id || 0) - (right.uma?.id || 0))
+              .map((option) => ({
+                ...option,
+                ...(minimumRequirement ? { minimumRequirement } : {}),
+              }));
+            return {
+              ...position,
+              compatibility,
+              compatibilityTitle,
+              ...(minimumRequirement ? { minimumRequirement } : {}),
+              ...(options.length > 1
+                ? {
+                    alternatives: options,
+                    alternativeCount: options.length,
+                  }
+                : {}),
+            };
+          },
+        );
+      };
       return {
         probability: Math.max(0, probability),
         plan,
         design: {
           positions: [
-            ...materializeBranch(paternal),
-            ...materializeBranch(maternal),
+            ...materializeBranch(paternal, "paternal"),
+            ...materializeBranch(maternal, "maternal"),
           ],
           cumulativeRequirements: [
             ...paternal.representative.strategy.cumulativeRequirements,
@@ -4977,15 +6233,12 @@ export function SuccessionPlanner() {
       target: BranchProbabilityGroup,
       source: BranchProbabilityGroup,
     ) => {
-      source.positionOptions.forEach((sourceOptions, code) => {
-        let targetOptions = target.positionOptions.get(code);
-        if (!targetOptions) {
-          targetOptions = new Map();
-          target.positionOptions.set(code, targetOptions);
+      const seen = new Set(target.strategies);
+      source.strategies.forEach((strategy) => {
+        if (!seen.has(strategy)) {
+          seen.add(strategy);
+          target.strategies.push(strategy);
         }
-        sourceOptions.forEach((position, optionKey) => {
-          targetOptions!.set(optionKey, position);
-        });
       });
     };
     const bestMatchKey = (
@@ -5173,17 +6426,55 @@ export function SuccessionPlanner() {
   const calculationComplete =
     displayedCalculation !== undefined && !isCalculating;
   const completeFactorDesigns = displayedCalculation?.result?.results || [];
+  const renderedCompleteFactorDesigns = completeFactorDesigns.slice(
+    0,
+    calculationResultVisibleCount,
+  );
+  const hasMoreCalculationResults =
+    calculationResultVisibleCount < completeFactorDesigns.length;
   const singleBranchCompleteDesigns =
     completeFactorDesigns.length > 0 &&
     completeFactorDesigns.every(
       (result) => visibleCompleteDesignBranches(result.design).length === 1,
     );
 
+  useEffect(() => {
+    setCalculationResultVisibleCount(CALCULATION_RESULT_LAZY_BATCH);
+    setAlternativesTarget(null);
+  }, [completeFactorDesigns.length, currentCalculationInputKey]);
+
+  useEffect(() => {
+    if (!calculationComplete || !hasMoreCalculationResults) return;
+    const sentinel = resultsLoadMoreRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setCalculationResultVisibleCount((current) =>
+            Math.min(
+              completeFactorDesigns.length,
+              current + CALCULATION_RESULT_LAZY_BATCH,
+            ),
+          );
+        }
+      },
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [
+    calculationComplete,
+    hasMoreCalculationResults,
+    completeFactorDesigns.length,
+    calculationResultVisibleCount,
+  ]);
+
   const calculateOptimalDesign = () => {
     if (!target || isCalculating) return;
     const runToken = calculationRunToken.current + 1;
     calculationRunToken.current = runToken;
     setCompletedCalculation(undefined);
+    setCalculationResultVisibleCount(CALCULATION_RESULT_LAZY_BATCH);
     setCalculationInputKey("");
     setCalculationStage(1);
     setCalculationProgress(12);
@@ -5204,6 +6495,15 @@ export function SuccessionPlanner() {
       }, 120);
     }, 120);
   };
+
+  useEffect(() => {
+    if (!pendingRecalculationRef.current || isCalculating || !target) {
+      return;
+    }
+    pendingRecalculationRef.current = false;
+    const timer = window.setTimeout(calculateOptimalDesign, 0);
+    return () => window.clearTimeout(timer);
+  }, [currentCalculationInputKey]);
 
   const updateLineage = (slot: LineageSlot, value: number) => {
     const changed = lineage[slot] !== value;
@@ -5577,6 +6877,893 @@ export function SuccessionPlanner() {
     }
   };
 
+  const resetCalculationSettings = () => {
+    calculationRunToken.current += 1;
+    setInheritanceAptitudes([...INITIAL_INHERITANCE_APTITUDES]);
+    setAllowInRaceFactorJump(false);
+    setInRaceFactorJumpMinimumRank(6);
+    setProbabilityTargetRanks({});
+    setConfiguredProbabilityTargetTypes([]);
+    setExcludedUmaIds([]);
+    setCalculationInputKey("");
+    setCalculationRequestId(0);
+    setCompletedCalculation(undefined);
+    setIsCalculating(false);
+    setCalculationProgress(0);
+    setCalculationStage(0);
+    if (target) {
+      const nextTargets: InheritanceTargets = {};
+      INITIAL_INHERITANCE_APTITUDES.forEach((type) => {
+        if (target.aptitudes[type] < 7) {
+          nextTargets[type] = target.aptitudes[type] + 1;
+        }
+      });
+      setInheritanceTargets(nextTargets);
+    } else {
+      setInheritanceTargets({ ...INITIAL_INHERITANCE_TARGETS });
+    }
+  };
+
+  const hasCustomCalculationSettings =
+    inheritanceAptitudes.length > 0 ||
+    excludedUmaIds.length > 0 ||
+    allowInRaceFactorJump;
+
+  const rankPositionAlternatives = (
+    position: CompleteDesignPosition,
+    design: CompleteFactorDesign,
+  ): RankedUmaPositionAlternative[] => {
+    const slot = CODE_TO_SLOT[position.code];
+    if (!slot || !targetId) return [];
+    const branch: BranchKey = position.code.startsWith("A")
+      ? "paternal"
+      : "maternal";
+    const { parent: parentSlot, grandparents } = branchConfigs[branch];
+    const parentCode = SLOT_CODES[parentSlot];
+    const grandparentCodes = grandparents.map((gSlot) => SLOT_CODES[gSlot]);
+    const coParentCode = branch === "paternal" ? "B" : "A";
+    const coParentSlot: LineageSlot =
+      branch === "paternal" ? "mother" : "father";
+    const coParentPosition = design.positions.find(
+      (item) => item.code === coParentCode,
+    );
+    const coParentId = coParentPosition?.uma?.id || 0;
+    const parentPosition = design.positions.find(
+      (item) => item.code === parentCode,
+    );
+    const parentId = parentPosition?.uma?.id || 0;
+    const grandparentPositions = grandparentCodes.map((code) =>
+      design.positions.find((item) => item.code === code),
+    );
+
+    const disallowedIds = new Set<number>();
+    if (position.generation === 1) {
+      disallowedIds.add(targetId);
+      if (coParentId) disallowedIds.add(coParentId);
+      grandparentPositions.forEach((gp) => {
+        if (gp?.uma?.id) disallowedIds.add(gp.uma.id);
+      });
+    } else {
+      if (parentId) disallowedIds.add(parentId);
+      const siblingCode =
+        position.code === grandparentCodes[0]
+          ? grandparentCodes[1]
+          : grandparentCodes[0];
+      const siblingId =
+        design.positions.find((item) => item.code === siblingCode)?.uma?.id ||
+        0;
+      if (siblingId) disallowedIds.add(siblingId);
+    }
+
+    const reqSelfType = effectivePositionMinimumRequirement(position).self?.type;
+    const producedType =
+      reqSelfType ??
+      (position.factor.free || position.factor.unconstrained
+        ? undefined
+        : position.factor.type);
+    const factorProductionMinRank = allowInRaceFactorJump
+      ? inRaceFactorJumpMinimumRank
+      : 7;
+    const factorStars = position.factor.stars || 3;
+
+    const twoSlotPairs = (types: FactorKey[]) => {
+      const pool = types.length ? types : (["turf"] as FactorKey[]);
+      const pairs: Array<[FactorAssignment, FactorAssignment]> = [];
+      for (let i = 0; i < pool.length; i += 1) {
+        for (let j = i; j < pool.length; j += 1) {
+          pairs.push([
+            { type: pool[i], stars: 3 },
+            { type: pool[j], stars: 3 },
+          ]);
+        }
+      }
+      return pairs;
+    };
+
+    type SolvedBranchGreat = {
+      minimumDemand: FactorDemand;
+      cumulativeDemand: FactorDemand;
+      usedSlots: number;
+      freeSlots: number;
+      minParentStars: number;
+    };
+
+    const usedSlotsForUpstream = (
+      candDemand: FactorDemand,
+      minDemand: FactorDemand,
+      cumDemand: FactorDemand,
+    ) => {
+      const combined: FactorDemand = {};
+      ALL_APTITUDES.forEach((type) => {
+        const total = Math.max(
+          candDemand[type] || 0,
+          (minDemand[type] || 0) + (cumDemand[type] || 0),
+        );
+        if (total > 0) combined[type] = total;
+      });
+      return demandSlotCount(combined);
+    };
+
+    const solveBranchGreatSlots = (
+      parentRem: FactorDemand,
+      firstGpDemand: FactorDemand,
+      secondGpDemand: FactorDemand,
+      firstFixedParents?: [FactorAssignment, FactorAssignment],
+      secondFixedParents?: [FactorAssignment, FactorAssignment],
+    ): SolvedBranchGreat | null => {
+      const universe = ALL_APTITUDES.filter(
+        (type) =>
+          (parentRem[type] || 0) > 0 ||
+          (firstGpDemand[type] || 0) > 0 ||
+          (secondGpDemand[type] || 0) > 0,
+      );
+      const firstChoices: Array<[FactorAssignment, FactorAssignment]> =
+        firstFixedParents
+          ? [firstFixedParents]
+          : twoSlotPairs(universe).filter(
+              (pair) =>
+                demandSlotCount(remainingFactorDemand(firstGpDemand, pair)) <=
+                4,
+            );
+      if (!firstChoices.length) return null;
+      const secondChoices: Array<[FactorAssignment, FactorAssignment]> =
+        secondFixedParents
+          ? [secondFixedParents]
+          : twoSlotPairs(universe).filter(
+              (pair) =>
+                demandSlotCount(remainingFactorDemand(secondGpDemand, pair)) <=
+                4,
+            );
+      if (!secondChoices.length) return null;
+
+      let best: SolvedBranchGreat | null = null;
+      for (const firstPair of firstChoices) {
+        const remAfterFirst = remainingFactorDemand(parentRem, firstPair);
+        if (!secondFixedParents && demandSlotCount(remAfterFirst) > 2) continue;
+        for (const secondPair of secondChoices) {
+          if (!demandSatisfied(remAfterFirst, secondPair)) continue;
+          const minimumDemand = remainingFactorDemand(parentRem, secondPair);
+          const minParentFactors = ALL_APTITUDES.filter(
+            (type) => (minimumDemand[type] || 0) > 0,
+          ).map((type) => ({
+            type,
+            stars: minimumDemand[type]!,
+          }));
+          const cumulativeDemand = remainingFactorDemand(
+            firstGpDemand,
+            minParentFactors,
+          );
+          const usedSlots = usedSlotsForUpstream(
+            firstGpDemand,
+            minimumDemand,
+            cumulativeDemand,
+          );
+          const freeSlots = Math.max(0, MAX_INHERITANCE_SLOTS - usedSlots);
+          const minParentStars = ALL_APTITUDES.reduce(
+            (sum, type) => sum + (minimumDemand[type] || 0),
+            0,
+          );
+          if (
+            !best ||
+            usedSlots < best.usedSlots ||
+            (usedSlots === best.usedSlots &&
+              minParentStars < best.minParentStars)
+          ) {
+            best = {
+              minimumDemand,
+              cumulativeDemand,
+              usedSlots,
+              freeSlots,
+              minParentStars,
+            };
+          }
+        }
+      }
+      return best;
+    };
+
+    const sibIndex = position.code === grandparentCodes[0] ? 1 : 0;
+    const sibSlot = grandparents[sibIndex];
+    const sibPosition = grandparentPositions[sibIndex];
+    const sibTrained = trainedUmaSettings[sibSlot];
+    const sibFixedParents: [FactorAssignment, FactorAssignment] | undefined =
+      sibTrained
+        ? [
+            {
+              type: sibTrained.parents[0].factor.type,
+              stars: sibTrained.parents[0].factor.stars,
+            },
+            {
+              type: sibTrained.parents[1].factor.type,
+              stars: sibTrained.parents[1].factor.stars,
+            },
+          ]
+        : undefined;
+    const parentTrained = trainedUmaSettings[parentSlot];
+    const parentCardDemand: FactorDemand | undefined = (() => {
+      if (position.generation !== 2) return undefined;
+      if (parentTrained || parentPosition?.trainedFill) return {};
+      const activeParentUma =
+        umaById.get(lineage[parentSlot]) || parentPosition?.uma;
+      if (!activeParentUma) return undefined;
+      const pSetting = routeSettingForSlot(parentSlot, activeParentUma.id);
+      const pProduced =
+        parentPosition?.factor && !parentPosition.factor.unconstrained
+          ? parentPosition.factor.type
+          : undefined;
+      return factorDemandForUma(
+        activeParentUma,
+        pSetting.route,
+        pSetting.minimums,
+        pProduced,
+        factorProductionMinRank,
+      ).demand;
+    })();
+    const sibDemandForCheck: FactorDemand = (() => {
+      if (
+        position.generation !== 2 ||
+        sibTrained ||
+        sibPosition?.trainedFill ||
+        !sibPosition?.uma
+      ) {
+        return {};
+      }
+      const sSetting = routeSettingForSlot(sibSlot, sibPosition.uma.id);
+      const sProduced =
+        sibPosition.factor && !sibPosition.factor.unconstrained
+          ? sibPosition.factor.type
+          : undefined;
+      return factorDemandForUma(
+        sibPosition.uma,
+        sSetting.route,
+        sSetting.minimums,
+        sProduced,
+        factorProductionMinRank,
+      ).demand;
+    })();
+    const currentParentPairTotal =
+      position.generation === 1 && parentId && coParentId
+        ? parentPairScore(parentId, parentSlot, coParentId, coParentSlot).total
+        : 0;
+
+    const probabilityRaiseTypes = probabilityTargetTypes.filter(
+      (type) => (probabilityRequiredRaises[type] || 0) > 0,
+    );
+    const otherFivePositions = design.positions.filter(
+      (item) => item.generation <= 2 && item.code !== position.code,
+    );
+    const forcedTargetType = ALL_APTITUDES.find((type) => {
+      const need = guaranteedFactorDemand[type] || 0;
+      if (need <= 0) return false;
+      const otherFiveMax = otherFivePositions.reduce(
+        (sum, item) =>
+          sum +
+          (!item.factor.free &&
+          !item.factor.unconstrained &&
+          item.factor.type === type
+            ? item.factor.stars
+            : 0),
+        0,
+      );
+      return need > otherFiveMax;
+    });
+    const forcedTargetMinStars = forcedTargetType
+      ? Math.min(
+          3,
+          Math.max(
+            1,
+            (guaranteedFactorDemand[forcedTargetType] || 0) -
+              otherFivePositions.reduce(
+                (sum, item) =>
+                  sum +
+                  (!item.factor.free &&
+                  !item.factor.unconstrained &&
+                  item.factor.type === forcedTargetType
+                    ? item.factor.stars
+                    : 0),
+                0,
+              ),
+          ),
+        )
+      : 0;
+
+    const results: RankedUmaPositionAlternative[] = [];
+    data.umas.forEach((candidate) => {
+      const isCurrent = candidate.id === position.uma?.id;
+      if (!isCurrent && disallowedIds.has(candidate.id)) return;
+      if (!isCurrent && excludedUmaIdSet.has(candidate.id)) return;
+      const setting = routeSettingForSlot(slot, candidate.id);
+      const baseRouteRequirement = factorDemandForUma(
+        candidate,
+        setting.route,
+        setting.minimums,
+        undefined,
+        factorProductionMinRank,
+      );
+      if (
+        !isCurrent &&
+        (baseRouteRequirement.impossible.length > 0 ||
+          demandSlotCount(baseRouteRequirement.demand) > MAX_INHERITANCE_SLOTS)
+      ) {
+        return;
+      }
+
+      let compatibility = 0;
+      let g1Count = 0;
+      const updatedCompatByCode = new Map<string, number>(
+        design.positions
+          .filter((item) => item.generation <= 2)
+          .map((item) => [item.code, item.compatibility ?? 0]),
+      );
+      if (position.generation === 1) {
+        const parentPair = coParentId
+          ? parentPairScore(candidate.id, parentSlot, coParentId, coParentSlot)
+          : { total: 0, g1Count: 0 };
+        compatibility = relationScore(targetId, candidate.id) + parentPair.total;
+        g1Count = parentPair.g1Count;
+        grandparentPositions.forEach((gp, idx) => {
+          const gpId = gp?.uma?.id || 0;
+          if (!gpId) return;
+          const gpSlot = grandparents[idx];
+          const gpRoute = routeSettingForSlot(gpSlot, gpId).route;
+          const g1 = commonG1Count(setting.route, gpRoute);
+          g1Count += g1;
+          const gpCompat =
+            relationScore(targetId, candidate.id, gpId) +
+            g1 * G1_COMPATIBILITY_POINTS;
+          compatibility += gpCompat;
+          if (gp?.code) updatedCompatByCode.set(gp.code, gpCompat);
+        });
+        updatedCompatByCode.set(position.code, compatibility);
+        if (coParentPosition) {
+          updatedCompatByCode.set(
+            coParentCode,
+            Math.max(
+              0,
+              (coParentPosition.compatibility ?? 0) -
+                currentParentPairTotal +
+                parentPair.total,
+            ),
+          );
+        }
+      } else {
+        const parentRoute = routeSettingForSlot(parentSlot, parentId).route;
+        const g1 = commonG1Count(parentRoute, setting.route);
+        g1Count = g1;
+        compatibility =
+          relationScore(targetId, parentId, candidate.id) +
+          g1 * G1_COMPATIBILITY_POINTS;
+        const compDelta = compatibility - (position.compatibility ?? 0);
+        updatedCompatByCode.set(position.code, compatibility);
+        if (parentPosition) {
+          updatedCompatByCode.set(
+            parentCode,
+            Math.max(0, (parentPosition.compatibility ?? 0) + compDelta),
+          );
+        }
+      }
+
+      const overallProbForFactor = (candFactor: FactorAssignment) => {
+        const updatedFactors: ProbabilityFactor[] = design.positions
+          .filter((item) => item.generation <= 2)
+          .flatMap((item) => {
+            const effectiveFactor =
+              item.code === position.code ? candFactor : item.factor;
+            if (
+              effectiveFactor.unconstrained ||
+              !probabilityTargetTypes.includes(effectiveFactor.type)
+            ) {
+              return [];
+            }
+            return [
+              {
+                type: effectiveFactor.type,
+                stars: effectiveFactor.stars,
+                compatibility:
+                  updatedCompatByCode.get(item.code) ?? item.compatibility ?? 0,
+              },
+            ];
+          });
+        return probabilityOfReachingTargets(
+          updatedFactors,
+          probabilityTargetTypes,
+          probabilityRequiredRaises,
+        );
+      };
+
+      const freeAssignment: FactorAssignment = {
+        type: "turf",
+        stars: 3,
+        free: true,
+        unconstrained: true,
+      };
+      const buildFactorOptions = (): FactorAssignment[] => {
+        if (forcedTargetType) {
+          return [{ type: forcedTargetType, stars: 3 }];
+        }
+        const options: FactorAssignment[] = [freeAssignment];
+        const seenTypes = new Set<FactorKey>();
+        const pushType = (type: FactorKey) => {
+          if (seenTypes.has(type)) return;
+          seenTypes.add(type);
+          options.push({ type, stars: 3 });
+        };
+        probabilityRaiseTypes.forEach(pushType);
+        if (position.generation === 2 && parentCardDemand) {
+          ALL_APTITUDES.forEach((type) => {
+            if ((parentCardDemand[type] || 0) > 0) pushType(type);
+          });
+        }
+        return options;
+      };
+
+      let resolvedFactor: FactorAssignment = position.factor;
+      let resolvedDemand: FactorDemand = baseRouteRequirement.demand;
+      let resolvedMinimumDemand: FactorDemand = position.minimumDemand || {};
+      let resolvedCumulativeDemand: FactorDemand =
+        position.cumulativeDemand || {};
+      let resolvedUsedSlots = demandSlotCount(baseRouteRequirement.demand);
+      let resolvedFreeSlots = Math.max(
+        0,
+        MAX_INHERITANCE_SLOTS - resolvedUsedSlots,
+      );
+      let overallProbability = overallProbForFactor(position.factor);
+      let resolvedSelfMinStars = 0;
+
+      if (isCurrent) {
+        const currentReq = factorDemandForUma(
+          candidate,
+          setting.route,
+          setting.minimums,
+          producedType,
+          factorProductionMinRank,
+        );
+        resolvedDemand = currentReq.demand;
+        resolvedMinimumDemand = position.minimumDemand || {};
+        resolvedCumulativeDemand = position.cumulativeDemand || {};
+        resolvedUsedSlots =
+          position.generation === 2
+            ? usedSlotsForUpstream(
+                currentReq.demand,
+                resolvedMinimumDemand,
+                resolvedCumulativeDemand,
+              )
+            : demandSlotCount(currentReq.demand);
+        resolvedFreeSlots = Math.max(
+          0,
+          MAX_INHERITANCE_SLOTS - resolvedUsedSlots,
+        );
+        overallProbability = overallProbForFactor(position.factor);
+      } else if (position.generation === 2) {
+        const sibFactor: FactorAssignment = sibTrained
+          ? {
+              type: sibTrained.self.factor.type,
+              stars: sibTrained.self.factor.stars,
+            }
+          : sibPosition?.factor || freeAssignment;
+        const gpFactorOptions = buildFactorOptions();
+        let bestOption:
+          | {
+              factor: FactorAssignment;
+              demand: FactorDemand;
+              solved: SolvedBranchGreat;
+              overallProb: number;
+              selfMinStars: number;
+            }
+          | undefined;
+        gpFactorOptions.forEach((candFactor) => {
+          const candReq = candFactor.unconstrained
+            ? baseRouteRequirement
+            : factorDemandForUma(
+                candidate,
+                setting.route,
+                setting.minimums,
+                candFactor.type,
+                factorProductionMinRank,
+              );
+          if (
+            candReq.impossible.length > 0 ||
+            demandSlotCount(candReq.demand) > MAX_INHERITANCE_SLOTS
+          ) {
+            return;
+          }
+          let solved: SolvedBranchGreat | null;
+          let selfNeedForParent = 0;
+          if (parentCardDemand) {
+            const parentRem = remainingFactorDemand(parentCardDemand, [
+              sibFactor,
+              candFactor,
+            ]);
+            solved = solveBranchGreatSlots(
+              parentRem,
+              candReq.demand,
+              sibDemandForCheck,
+              undefined,
+              sibFixedParents,
+            );
+            if (!solved) return;
+            if (!candFactor.unconstrained) {
+              const sibSelf =
+                !sibFactor.unconstrained && sibFactor.type === candFactor.type
+                  ? sibFactor.stars
+                  : 0;
+              const sibParentSupply = sibFixedParents
+                ? sibFixedParents.reduce(
+                    (sum, f) =>
+                      sum + (f.type === candFactor.type ? f.stars : 0),
+                    0,
+                  )
+                : 0;
+              const remainingOnOurSide = Math.max(
+                0,
+                (parentCardDemand[candFactor.type] || 0) -
+                  sibSelf -
+                  sibParentSupply,
+              );
+              const otherParentSlots = ALL_APTITUDES.reduce(
+                (sum, type) =>
+                  type === candFactor.type
+                    ? sum
+                    : sum + factorSlotsForStars(solved!.minimumDemand[type] || 0),
+                0,
+              );
+              const availParentMax = Math.max(0, 2 - otherParentSlots) * 3;
+              if (remainingOnOurSide > availParentMax) {
+                selfNeedForParent = remainingOnOurSide - availParentMax;
+              }
+            }
+          } else {
+            const usedSlots = demandSlotCount(candReq.demand);
+            solved = {
+              minimumDemand: {},
+              cumulativeDemand: candReq.demand,
+              usedSlots,
+              freeSlots: Math.max(0, MAX_INHERITANCE_SLOTS - usedSlots),
+              minParentStars: 0,
+            };
+          }
+          const optionProb = overallProbForFactor(candFactor);
+          const selfNeedForTarget =
+            !candFactor.unconstrained && candFactor.type === forcedTargetType
+              ? forcedTargetMinStars
+              : !candFactor.unconstrained &&
+                  probabilityRaiseTypes.includes(candFactor.type)
+                ? 1
+                : 0;
+          const selfMinStars = candFactor.unconstrained
+            ? 0
+            : Math.min(3, Math.max(selfNeedForTarget, selfNeedForParent));
+          if (
+            !bestOption ||
+            optionProb > bestOption.overallProb + 1e-9 ||
+            (Math.abs(optionProb - bestOption.overallProb) <= 1e-9 &&
+              (solved.freeSlots > bestOption.solved.freeSlots ||
+                (solved.freeSlots === bestOption.solved.freeSlots &&
+                  (solved.minParentStars < bestOption.solved.minParentStars ||
+                    (solved.minParentStars === bestOption.solved.minParentStars &&
+                      candFactor.unconstrained &&
+                      !bestOption.factor.unconstrained)))))
+          ) {
+            bestOption = {
+              factor: candFactor,
+              demand: candReq.demand,
+              solved,
+              overallProb: optionProb,
+              selfMinStars,
+            };
+          }
+        });
+        if (!bestOption) return;
+        resolvedFactor = bestOption.factor;
+        resolvedDemand = bestOption.demand;
+        resolvedMinimumDemand = bestOption.solved.minimumDemand;
+        resolvedCumulativeDemand = bestOption.solved.cumulativeDemand;
+        resolvedUsedSlots = bestOption.solved.usedSlots;
+        resolvedFreeSlots = bestOption.solved.freeSlots;
+        overallProbability = bestOption.overallProb;
+        resolvedSelfMinStars = bestOption.selfMinStars;
+      } else {
+        const fixedGpEntries = grandparents.map((gpSlot, idx) => {
+          const gpTrained = trainedUmaSettings[gpSlot];
+          const gpFixedId = lineage[gpSlot];
+          const gpUma = gpTrained
+            ? umaById.get(gpTrained.self.umaId)
+            : gpFixedId
+              ? umaById.get(gpFixedId)
+              : undefined;
+          const gpPos = grandparentPositions[idx];
+          return { gpSlot, gpTrained, gpUma, gpPos };
+        });
+        const hasFixedGp = fixedGpEntries.some((entry) => entry.gpUma);
+        const gpFactors: FactorAssignment[] = hasFixedGp
+          ? fixedGpEntries.map((entry) =>
+              entry.gpTrained
+                ? {
+                    type: entry.gpTrained.self.factor.type,
+                    stars: entry.gpTrained.self.factor.stars,
+                  }
+                : entry.gpPos?.factor || freeAssignment,
+            )
+          : [];
+        const gpDemands: [FactorDemand, FactorDemand] = hasFixedGp
+          ? [
+              fixedGpEntries[0].gpTrained || !fixedGpEntries[0].gpUma
+                ? {}
+                : factorDemandForUma(
+                    fixedGpEntries[0].gpUma,
+                    routeSettingForSlot(
+                      fixedGpEntries[0].gpSlot,
+                      fixedGpEntries[0].gpUma.id,
+                    ).route,
+                    routeSettingForSlot(
+                      fixedGpEntries[0].gpSlot,
+                      fixedGpEntries[0].gpUma.id,
+                    ).minimums,
+                    gpFactors[0].unconstrained ? undefined : gpFactors[0].type,
+                    factorProductionMinRank,
+                  ).demand,
+              fixedGpEntries[1].gpTrained || !fixedGpEntries[1].gpUma
+                ? {}
+                : factorDemandForUma(
+                    fixedGpEntries[1].gpUma,
+                    routeSettingForSlot(
+                      fixedGpEntries[1].gpSlot,
+                      fixedGpEntries[1].gpUma.id,
+                    ).route,
+                    routeSettingForSlot(
+                      fixedGpEntries[1].gpSlot,
+                      fixedGpEntries[1].gpUma.id,
+                    ).minimums,
+                    gpFactors[1].unconstrained ? undefined : gpFactors[1].type,
+                    factorProductionMinRank,
+                  ).demand,
+            ]
+          : [{}, {}];
+        const gpFixedParents = hasFixedGp
+          ? fixedGpEntries.map((entry) =>
+              entry.gpTrained
+                ? ([
+                    {
+                      type: entry.gpTrained.parents[0].factor.type,
+                      stars: entry.gpTrained.parents[0].factor.stars,
+                    },
+                    {
+                      type: entry.gpTrained.parents[1].factor.type,
+                      stars: entry.gpTrained.parents[1].factor.stars,
+                    },
+                  ] as [FactorAssignment, FactorAssignment])
+                : undefined,
+            )
+          : [undefined, undefined];
+
+        const parentFactorOptions = buildFactorOptions();
+        let bestParentOption:
+          | {
+              factor: FactorAssignment;
+              demand: FactorDemand;
+              usedSlots: number;
+              freeSlots: number;
+              overallProb: number;
+              selfMinStars: number;
+            }
+          | undefined;
+        parentFactorOptions.forEach((candFactor) => {
+          const candReq = candFactor.unconstrained
+            ? baseRouteRequirement
+            : factorDemandForUma(
+                candidate,
+                setting.route,
+                setting.minimums,
+                candFactor.type,
+                factorProductionMinRank,
+              );
+          if (
+            candReq.impossible.length > 0 ||
+            demandSlotCount(candReq.demand) > MAX_INHERITANCE_SLOTS
+          ) {
+            return;
+          }
+          if (hasFixedGp) {
+            const parentRem = remainingFactorDemand(candReq.demand, gpFactors);
+            if (
+              !solveBranchGreatSlots(
+                parentRem,
+                gpDemands[0],
+                gpDemands[1],
+                gpFixedParents[0],
+                gpFixedParents[1],
+              )
+            ) {
+              return;
+            }
+          }
+          const usedSlots = demandSlotCount(candReq.demand);
+          const freeSlots = Math.max(0, MAX_INHERITANCE_SLOTS - usedSlots);
+          const optionProb = overallProbForFactor(candFactor);
+          const selfMinStars = candFactor.unconstrained
+            ? 0
+            : candFactor.type === forcedTargetType
+              ? forcedTargetMinStars
+              : probabilityRaiseTypes.includes(candFactor.type)
+                ? 1
+                : 0;
+          if (
+            !bestParentOption ||
+            optionProb > bestParentOption.overallProb + 1e-9 ||
+            (Math.abs(optionProb - bestParentOption.overallProb) <= 1e-9 &&
+              (freeSlots > bestParentOption.freeSlots ||
+                (freeSlots === bestParentOption.freeSlots &&
+                  candFactor.unconstrained &&
+                  !bestParentOption.factor.unconstrained)))
+          ) {
+            bestParentOption = {
+              factor: candFactor,
+              demand: candReq.demand,
+              usedSlots,
+              freeSlots,
+              overallProb: optionProb,
+              selfMinStars,
+            };
+          }
+        });
+        if (!bestParentOption) return;
+        resolvedFactor = bestParentOption.factor;
+        resolvedDemand = bestParentOption.demand;
+        resolvedUsedSlots = bestParentOption.usedSlots;
+        resolvedFreeSlots = bestParentOption.freeSlots;
+        overallProbability = bestParentOption.overallProb;
+        resolvedSelfMinStars = bestParentOption.selfMinStars;
+      }
+
+      const resolvedProducedType = resolvedFactor.unconstrained
+        ? undefined
+        : resolvedFactor.type;
+      let inRaceFactorJump: CompleteDesignPosition["inRaceFactorJump"];
+      if (
+        allowInRaceFactorJump &&
+        resolvedProducedType &&
+        candidate.aptitudes[resolvedProducedType] < 7
+      ) {
+        const fromRank = Math.max(
+          setting.route.aptitudes.includes(resolvedProducedType)
+            ? setting.minimums[resolvedProducedType]
+            : 0,
+          factorProductionMinRank,
+        );
+        if (
+          fromRank < 7 &&
+          minimumStarsForRank(candidate.aptitudes[resolvedProducedType], fromRank)
+        ) {
+          inRaceFactorJump = {
+            type: resolvedProducedType,
+            fromRank,
+            toRank: 7,
+          };
+        }
+      }
+
+      const probability = resolvedProducedType
+        ? probabilityAtLeastOnce(
+            redFactorInheritanceProbability(factorStars, compatibility),
+          )
+        : undefined;
+      const altFactorSummary = summarizeAlternativeFactorDemand(
+        candidate,
+        setting.route,
+        setting.minimums,
+        resolvedProducedType,
+        factorProductionMinRank,
+      );
+      const baseAltMinReq = effectivePositionMinimumRequirement(position);
+      const altMinimumRequirement: PositionMinimumRequirement = isCurrent
+        ? baseAltMinReq
+        : (() => {
+            const self =
+              !resolvedFactor.unconstrained && resolvedSelfMinStars > 0
+                ? {
+                    type: resolvedFactor.type,
+                    minStars: Math.min(3, Math.max(1, resolvedSelfMinStars)) as
+                      | 1
+                      | 2
+                      | 3,
+                  }
+                : undefined;
+            const parents: FactorDemand =
+              position.generation === 2 ? { ...resolvedMinimumDemand } : {};
+            const combined: FactorDemand = { ...parents };
+            if (self) {
+              combined[self.type] = (combined[self.type] || 0) + self.minStars;
+            }
+            return {
+              ...(self ? { self } : {}),
+              parents,
+              combined,
+            };
+          })();
+      const altPosition: CompleteDesignPosition = {
+        ...position,
+        uma: candidate,
+        factor: resolvedFactor,
+        minimumDemand: resolvedMinimumDemand,
+        cumulativeDemand: resolvedCumulativeDemand,
+        minimumRequirement: altMinimumRequirement,
+        compatibility,
+        inRaceFactorJump,
+        fixed: lineage[slot] === candidate.id,
+      };
+      results.push({
+        slot,
+        uma: candidate,
+        compatibility,
+        g1Count,
+        probability,
+        overallProbability,
+        inRaceFactorJump,
+        routeShortName: setting.route.shortName,
+        trainingDemand: resolvedDemand,
+        trainingSlots: resolvedUsedSlots,
+        freeSlots: resolvedFreeSlots,
+        aptitudeRequirements: altFactorSummary.aptitudeRequirements,
+        isCurrent,
+        position: altPosition,
+      });
+    });
+
+    return results.sort(
+      (left, right) =>
+        right.overallProbability - left.overallProbability ||
+        right.compatibility - left.compatibility ||
+        right.freeSlots - left.freeSlots ||
+        (left.inRaceFactorJump ? 1 : 0) - (right.inRaceFactorJump ? 1 : 0) ||
+        right.g1Count - left.g1Count ||
+        left.uma.id - right.uma.id,
+    );
+  };
+
+  const selectPositionAlternativeUma = (slot: LineageSlot, umaId: number) => {
+    setAlternativesTarget(null);
+    pendingRecalculationRef.current = true;
+    updateLineage(slot, umaId);
+  };
+
+  const openPositionAlternatives = (
+    position: CompleteDesignPosition,
+    design: CompleteFactorDesign,
+  ) => {
+    setAlternativesTarget({ position, design });
+  };
+
+  const activePositionAlternatives = useMemo(
+    () =>
+      alternativesTarget
+        ? rankPositionAlternatives(
+            alternativesTarget.position,
+            alternativesTarget.design,
+          )
+        : [],
+    [alternativesTarget, currentCalculationInputKey],
+  );
+
   const inheritedTrainedMemberForSlot = (slot: LineageSlot) => {
     const mappings: Partial<
       Record<LineageSlot, { parent: LineageSlot; index: 0 | 1 }>
@@ -5862,48 +8049,7 @@ export function SuccessionPlanner() {
               </article>
             </div>
             <section class="successionCalculationPanel">
-              <div class="successionCalculationWorkspace">
-                <div class="successionCalculationPlanning">
-                  <InRaceFactorJumpOption
-                    enabled={allowInRaceFactorJump}
-                    minimumRank={inRaceFactorJumpMinimumRank}
-                    onEnabledChange={setAllowInRaceFactorJump}
-                    onMinimumRankChange={setInRaceFactorJumpMinimumRank}
-                    footer={
-                      <ProbabilityTargetInput
-                        targetName={target.name}
-                        probabilityOptions={targetInheritanceAllocations.map(
-                          (item) => ({
-                            type: item.type,
-                            guaranteed: item.target,
-                            target:
-                              probabilityTargetRanks[item.type] || item.target,
-                          }),
-                        )}
-                        onConfigureProbabilityTarget={
-                          configureProbabilityTarget
-                        }
-                        embedded
-                      />
-                    }
-                  />
-                  <div class="successionCalculationInheritance">
-                    <InheritanceAptitudes
-                      target={target}
-                      selected={inheritanceAptitudes}
-                      targets={inheritanceTargets}
-                      onToggle={toggleInheritanceAptitude}
-                      onConfigure={configureInheritanceAptitude}
-                    />
-                  </div>
-                </div>
-                <div class="successionCalculationControls">
-                  <UmaExclusionList
-                    excludedIds={excludedUmaIds}
-                    fixedIds={[targetId, ...selectedLineageIds]}
-                    onToggle={toggleExcludedUma}
-                  />
-                </div>
+              <div class="successionCalculationWorkspace compact">
                 <div class="successionCalculationActions">
                   <button
                     class="successionResetLineage"
@@ -5913,6 +8059,17 @@ export function SuccessionPlanner() {
                   >
                     <span aria-hidden="true">↺</span>
                     重置种马路线
+                  </button>
+                  <button
+                    type="button"
+                    class="successionCalculationSettingsButton"
+                    disabled={isCalculating}
+                    onClick={() => setCalculationSettingsOpen(true)}
+                    title="计算设置"
+                  >
+                    <SettingsIcon />
+                    <span>设置</span>
+                    {hasCustomCalculationSettings && <i />}
                   </button>
                   <button
                     type="button"
@@ -5928,6 +8085,107 @@ export function SuccessionPlanner() {
                   </button>
                 </div>
               </div>
+              {calculationSettingsOpen && (
+                <div
+                  class="successionCalculationSettingsBackdrop"
+                  role="presentation"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) {
+                      setCalculationSettingsOpen(false);
+                    }
+                  }}
+                >
+                  <section
+                    class="successionCalculationSettingsDialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="最优种马路线计算设置"
+                  >
+                    <header>
+                      <div>
+                        <h2>最优种马路线设置</h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCalculationSettingsOpen(false)}
+                        aria-label="关闭设置"
+                      >
+                        ×
+                      </button>
+                    </header>
+                    <div class="successionCalculationSettingsBody">
+                      <section>
+                        <header>
+                          <strong>继承与概率</strong>
+                        </header>
+                        <div class="successionCalculationPlanning">
+                          <InRaceFactorJumpOption
+                            enabled={allowInRaceFactorJump}
+                            minimumRank={inRaceFactorJumpMinimumRank}
+                            onEnabledChange={setAllowInRaceFactorJump}
+                            onMinimumRankChange={setInRaceFactorJumpMinimumRank}
+                            footer={
+                              <ProbabilityTargetInput
+                                targetName={target.name}
+                                probabilityOptions={targetInheritanceAllocations.map(
+                                  (item) => ({
+                                    type: item.type,
+                                    guaranteed: item.target,
+                                    target:
+                                      probabilityTargetRanks[item.type] ||
+                                      item.target,
+                                  }),
+                                )}
+                                onConfigureProbabilityTarget={
+                                  configureProbabilityTarget
+                                }
+                                embedded
+                              />
+                            }
+                          />
+                          <div class="successionCalculationInheritance">
+                            <InheritanceAptitudes
+                              target={target}
+                              selected={inheritanceAptitudes}
+                              targets={inheritanceTargets}
+                              onToggle={toggleInheritanceAptitude}
+                              onConfigure={configureInheritanceAptitude}
+                            />
+                          </div>
+                        </div>
+                      </section>
+                      <section>
+                        <div class="successionCalculationControls">
+                          <UmaExclusionList
+                            excludedIds={excludedUmaIds}
+                            fixedIds={[targetId, ...selectedLineageIds]}
+                            onToggle={toggleExcludedUma}
+                          />
+                        </div>
+                      </section>
+                    </div>
+                    <footer>
+                      <span>修改后自动生效，下次计算直接套用</span>
+                      <div class="successionCalculationSettingsFooterActions">
+                        <button
+                          class="successionCalculationSettingsReset"
+                          type="button"
+                          disabled={isCalculating}
+                          onClick={resetCalculationSettings}
+                        >
+                          重置
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCalculationSettingsOpen(false)}
+                        >
+                          完成
+                        </button>
+                      </div>
+                    </footer>
+                  </section>
+                </div>
+              )}
               {isCalculating && (
                 <div class="successionCalculationProgress" aria-live="polite">
                   <header>
@@ -5973,11 +8231,10 @@ export function SuccessionPlanner() {
               >
                 {displayedCalculation?.result?.truncated && (
                   <div class="successionOptimalResultsNotice">
-                    候选过多，仅显示前
-                    {MAX_EQUAL_CANDIDATES}个候选。
+                    候选过多，仅显示前{MAX_EQUAL_CANDIDATES}个候选。
                   </div>
                 )}
-                {completeFactorDesigns.map((result, index) => (
+                {renderedCompleteFactorDesigns.map((result, index) => (
                   <CompleteDesignResult
                     rank={index + 1}
                     design={result.design}
@@ -5988,19 +8245,39 @@ export function SuccessionPlanner() {
                         rank: probabilityTargetRanks[item.type] || item.target,
                       }),
                     )}
-                    onExcludeUma={toggleExcludedUma}
+                    onOpenAlternatives={openPositionAlternatives}
                     key={index}
                   />
                 ))}
+                {hasMoreCalculationResults ? (
+                  <div
+                    class="successionAlternativesLoadMore"
+                    ref={resultsLoadMoreRef}
+                    aria-hidden="true"
+                  >
+                    <span>正在加载更多方案…</span>
+                  </div>
+                ) : null}
               </div>
             ) : calculationComplete ? (
               <div class="successionCompleteDesignIssues successionStandaloneIssue">
                 <strong>未找到可行的种马路线</strong>
+                <span>
+                  当前固定马娘、赛程适性要求和红因子目标凑不到一起，可以放宽适性要求或换掉部分固定位再试。
+                </span>
               </div>
             ) : null}
           </>
         ) : null}
       </section>
+      {alternativesTarget ? (
+        <PositionAlternativesModal
+          position={alternativesTarget.position}
+          alternatives={activePositionAlternatives}
+          onSelectSlotUma={selectPositionAlternativeUma}
+          onClose={() => setAlternativesTarget(null)}
+        />
+      ) : null}
     </section>
   );
 }
