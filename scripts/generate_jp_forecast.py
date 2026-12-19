@@ -11,6 +11,8 @@ import zlib
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from gacha_options import support_pickup_options
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CN_DB = ROOT / "master.mdb"
@@ -952,16 +954,7 @@ def generate_forecast_gacha(
             (int(draw_type), int(f_start), int(f_end), int(g_start))
         )
 
-    pickup_slot_counts = dict(
-        jp_cur.execute(
-            """
-            SELECT gacha_id, COUNT(*)
-            FROM gacha_available
-            WHERE is_pickup = 1
-            GROUP BY gacha_id
-            """
-        ).fetchall()
-    )
+    pickup_options = support_pickup_options(jp_cur)
 
     rows = jp_cur.execute(
         """
@@ -1115,12 +1108,8 @@ def generate_forecast_gacha(
             selection_match = re.search(
                 r"(?:选择的|選択した)(\d+)", normalize_digits(selection_text)
             )
-            slot_limit = int(pickup_slot_counts.get(gacha_id, 0) or 0)
-            group["selectionLimit"] = (
-                int(selection_match.group(1))
-                if selection_match
-                else (slot_limit if 0 < slot_limit < 10 else None)
-            )
+            group["selectionLimit"] = int(selection_match.group(1)) if selection_match else None
+            group.update(pickup_options.get(gacha_id, {}))
             group["stageCount"] = int(stage_count or 0)
 
         range_match = re.search(

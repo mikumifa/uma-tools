@@ -126,6 +126,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -4244,6 +4251,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -4761,6 +4769,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -5815,6 +5824,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -7832,6 +7842,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -8669,6 +8680,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -11120,7 +11138,14 @@
         }
       ],
       "selectableCount": 10,
-      "selectionLimit": 3,
+      "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -11982,6 +12007,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -15213,6 +15239,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -16229,6 +16256,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -18075,6 +18109,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -18577,6 +18612,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0,
       "freeDraws": [
         {
@@ -19268,6 +19310,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0,
       "freeDraws": [
         {
@@ -19867,6 +19916,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -28495,6 +28551,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -28757,6 +28814,13 @@
       ],
       "selectableCount": 15,
       "selectionLimit": 3,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 3,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -29507,6 +29571,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -30748,6 +30813,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -31711,7 +31777,8 @@
         }
       ],
       "selectableCount": 10,
-      "selectionLimit": 3,
+      "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {
@@ -32418,6 +32485,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -34915,6 +34989,13 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
       "stageCount": 0
     },
     {
@@ -35473,6 +35554,7 @@
       ],
       "selectableCount": 10,
       "selectionLimit": 2,
+      "selectedRate": 0.75,
       "stageCount": 0
     },
     {

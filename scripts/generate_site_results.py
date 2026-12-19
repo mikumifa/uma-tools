@@ -9,6 +9,8 @@ import zlib
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from gacha_options import support_pickup_options
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -1620,6 +1622,7 @@ def generate_gacha_data() -> list[dict]:
 
     conn = sqlite3.connect(MASTER_DB)
     cur = conn.cursor()
+    pickup_options = support_pickup_options(cur)
     free_rows = cur.execute(
         """
         SELECT gacha_id, target_draw_type, start_date, end_date
@@ -1721,12 +1724,12 @@ def generate_gacha_data() -> list[dict]:
             LEFT JOIN text_data std ON std.category = 13 AND std.[index] = sp.gacha_id
             LEFT JOIN card_data cd ON sp.card_type = 1 AND cd.id = sp.card_id
             LEFT JOIN support_card_data scd ON sp.card_type = 2 AND scd.id = sp.card_id
-            WHERE EXISTS (
+            WHERE (gd.type = 12 OR EXISTS (
                     SELECT 1
                     FROM gacha_stepup base_step
                     WHERE base_step.stepup_id = sp.gacha_id
                       AND base_step.target_gacha_id = sp.gacha_id
-                )
+                ))
               AND sp.card_type IN (1, 2)
               AND gd.start_date >= ?
               AND gd.end_date < ?
@@ -1783,6 +1786,7 @@ def generate_gacha_data() -> list[dict]:
             group["selectableCount"] = group.get("selectableCount", 0) + 1
             group["selectionLimit"] = int(selection_match.group(1)) if selection_match else None
             group["stageCount"] = stage_count
+            group.update(pickup_options.get(gacha_id, {}))
         if range_match:
             group["rangeStart"] = range_match.group(1)
             group["rangeEnd"] = range_match.group(2)

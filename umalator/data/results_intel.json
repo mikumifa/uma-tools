@@ -9330,6 +9330,113 @@
       ]
     },
     {
+      "id": 30197,
+      "type": "支援卡",
+      "name": "自定义精选 协助卡招募",
+      "start": "2026-10-02 12:00:00",
+      "end": "2026-10-11 11:59:59",
+      "startTimestamp": 1790913600,
+      "endTimestamp": 1791691199,
+      "onlyOnce": false,
+      "bannerImage": "intel/gacha/img_bnr_gacha_30197.png",
+      "cards": [
+        {
+          "id": 30147,
+          "type": "support",
+          "name": "[The frontier]森林宝袋",
+          "title": "[The frontier]",
+          "characterName": "森林宝袋",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30147.png"
+        },
+        {
+          "id": 30146,
+          "type": "support",
+          "name": "[奔跑吧，奔跑吧，奔跑吧！！]小栗帽",
+          "title": "[奔跑吧，奔跑吧，奔跑吧！！]",
+          "characterName": "小栗帽",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30146.png"
+        },
+        {
+          "id": 30138,
+          "type": "support",
+          "name": "[此刻请不要闭眼]优秀素质",
+          "title": "[此刻请不要闭眼]",
+          "characterName": "优秀素质",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30138.png"
+        },
+        {
+          "id": 30134,
+          "type": "support",
+          "name": "[璨烂]目白拉莫娜",
+          "title": "[璨烂]",
+          "characterName": "目白拉莫娜",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30134.png"
+        },
+        {
+          "id": 30115,
+          "type": "support",
+          "name": "[月下小恶魔♪]目白善信",
+          "title": "[月下小恶魔♪]",
+          "characterName": "目白善信",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30115.png"
+        },
+        {
+          "id": 30107,
+          "type": "support",
+          "name": "[小感伤预警♪]丸善斯基",
+          "title": "[小感伤预警♪]",
+          "characterName": "丸善斯基",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30107.png"
+        },
+        {
+          "id": 30037,
+          "type": "support",
+          "name": "[绝对皇帝]鲁道夫象征",
+          "title": "[绝对皇帝]",
+          "characterName": "鲁道夫象征",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30037.png"
+        },
+        {
+          "id": 30034,
+          "type": "support",
+          "name": "[幸福就在转角后]米浴",
+          "title": "[幸福就在转角后]",
+          "characterName": "米浴",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30034.png"
+        },
+        {
+          "id": 30016,
+          "type": "support",
+          "name": "[一颗安心糖]超级溪流",
+          "title": "[一颗安心糖]",
+          "characterName": "超级溪流",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30016.png"
+        },
+        {
+          "id": 30011,
+          "type": "support",
+          "name": "[飞奔吧，闪耀吧]艾尼风神",
+          "title": "[飞奔吧，闪耀吧]",
+          "characterName": "艾尼风神",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30011.png"
+        }
+      ],
+      "selectableCount": 10,
+      "selectionLimit": 2,
+      "stageCount": 0,
+      "selectedRate": 0.75
+    },
+    {
       "id": 30199,
       "type": "支援卡",
       "name": "精选 协助卡招募",
@@ -10037,6 +10144,113 @@
           "singleDrawRate": 0.375
         }
       ]
+    },
+    {
+      "id": 30209,
+      "type": "支援卡",
+      "name": "自定义精选 协助卡招募",
+      "start": "2026-11-05 12:00:00",
+      "end": "2026-11-14 11:59:59",
+      "startTimestamp": 1793851200,
+      "endTimestamp": 1794628799,
+      "onlyOnce": false,
+      "bannerImage": "intel/gacha/img_bnr_gacha_30209.png",
+      "cards": [
+        {
+          "id": 30160,
+          "type": "support",
+          "name": "[黎明将至]佐岳鸣",
+          "title": "[黎明将至]",
+          "characterName": "佐岳鸣",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30160.png"
+        },
+        {
+          "id": 30152,
+          "type": "support",
+          "name": "[All'alba vincerò！]好歌剧",
+          "title": "[All'alba vincerò！]",
+          "characterName": "好歌剧",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30152.png"
+        },
+        {
+          "id": 30151,
+          "type": "support",
+          "name": "[Chill chill night*]重炮",
+          "title": "[Chill chill night*]",
+          "characterName": "重炮",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30151.png"
+        },
+        {
+          "id": 30147,
+          "type": "support",
+          "name": "[The frontier]森林宝袋",
+          "title": "[The frontier]",
+          "characterName": "森林宝袋",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30147.png"
+        },
+        {
+          "id": 30139,
+          "type": "support",
+          "name": "[夜风掳心]目白麦昆",
+          "title": "[夜风掳心]",
+          "characterName": "目白麦昆",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30139.png"
+        },
+        {
+          "id": 30131,
+          "type": "support",
+          "name": "[Marvelous☆巧克力盛宴]美丽周日",
+          "title": "[Marvelous☆巧克力盛宴]",
+          "characterName": "美丽周日",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30131.png"
+        },
+        {
+          "id": 30123,
+          "type": "support",
+          "name": "[GLAD TIDINGS]成田白仁",
+          "title": "[GLAD TIDINGS]",
+          "characterName": "成田白仁",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30123.png"
+        },
+        {
+          "id": 30111,
+          "type": "support",
+          "name": "[帝王！王！王！！！]东海帝王",
+          "title": "[帝王！王！王！！！]",
+          "characterName": "东海帝王",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30111.png"
+        },
+        {
+          "id": 30110,
+          "type": "support",
+          "name": "[It's on the house.]曼城茶座",
+          "title": "[It's on the house.]",
+          "characterName": "曼城茶座",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30110.png"
+        },
+        {
+          "id": 30016,
+          "type": "support",
+          "name": "[一颗安心糖]超级溪流",
+          "title": "[一颗安心糖]",
+          "characterName": "超级溪流",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30016.png"
+        }
+      ],
+      "selectableCount": 10,
+      "selectionLimit": 2,
+      "stageCount": 0,
+      "selectedRate": 0.75
     },
     {
       "id": 30208,
@@ -11971,6 +12185,113 @@
       ]
     },
     {
+      "id": 30215,
+      "type": "支援卡",
+      "name": "自定义精选 协助卡招募",
+      "start": "2026-11-23 12:00:00",
+      "end": "2026-12-03 11:59:59",
+      "startTimestamp": 1795406400,
+      "endTimestamp": 1796270399,
+      "onlyOnce": false,
+      "bannerImage": "intel/gacha/img_bnr_gacha_30215.png",
+      "cards": [
+        {
+          "id": 30161,
+          "type": "support",
+          "name": "[志向远大，展翅高飞]神鹰",
+          "title": "[志向远大，展翅高飞]",
+          "characterName": "神鹰",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30161.png"
+        },
+        {
+          "id": 30160,
+          "type": "support",
+          "name": "[黎明将至]佐岳鸣",
+          "title": "[黎明将至]",
+          "characterName": "佐岳鸣",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30160.png"
+        },
+        {
+          "id": 30156,
+          "type": "support",
+          "name": "[坚持一生的奇迹]奇锐骏",
+          "title": "[坚持一生的奇迹]",
+          "characterName": "奇锐骏",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30156.png"
+        },
+        {
+          "id": 30149,
+          "type": "support",
+          "name": "[与你定制的宝贵回忆]阿斯顿真弓",
+          "title": "[与你定制的宝贵回忆]",
+          "characterName": "阿斯顿真弓",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30149.png"
+        },
+        {
+          "id": 30148,
+          "type": "support",
+          "name": "[Something Blue]大和赤骥",
+          "title": "[Something Blue]",
+          "characterName": "大和赤骥",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30148.png"
+        },
+        {
+          "id": 30141,
+          "type": "support",
+          "name": "[任务“为内心补充营养”]美浦波旁",
+          "title": "[任务“为内心补充营养”]",
+          "characterName": "美浦波旁",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30141.png"
+        },
+        {
+          "id": 30134,
+          "type": "support",
+          "name": "[璨烂]目白拉莫娜",
+          "title": "[璨烂]",
+          "characterName": "目白拉莫娜",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30134.png"
+        },
+        {
+          "id": 30130,
+          "type": "support",
+          "name": "[To you]喜嘉奇迹",
+          "title": "[To you]",
+          "characterName": "喜嘉奇迹",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30130.png"
+        },
+        {
+          "id": 30101,
+          "type": "support",
+          "name": "[Q≠0]爱丽速子",
+          "title": "[Q≠0]",
+          "characterName": "爱丽速子",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30101.png"
+        },
+        {
+          "id": 30037,
+          "type": "support",
+          "name": "[绝对皇帝]鲁道夫象征",
+          "title": "[绝对皇帝]",
+          "characterName": "鲁道夫象征",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30037.png"
+        }
+      ],
+      "selectableCount": 10,
+      "selectionLimit": 2,
+      "stageCount": 0,
+      "selectedRate": 0.75
+    },
+    {
       "id": 30214,
       "type": "角色卡池",
       "name": "精选 优俊少女招募",
@@ -12921,6 +13242,129 @@
           "rarity": 3,
           "image": "intel/chara/chr_icon_1001_100101_02.png",
           "singleDrawRate": 0.091
+        }
+      ]
+    },
+    {
+      "id": 30221,
+      "type": "支援卡",
+      "name": "3周年庆典 自定义精选 协助卡招募",
+      "start": "2026-12-13 12:00:00",
+      "end": "2026-12-23 11:59:59",
+      "startTimestamp": 1797134400,
+      "endTimestamp": 1797998399,
+      "onlyOnce": false,
+      "bannerImage": "intel/gacha/img_bnr_gacha_30221.png",
+      "cards": [
+        {
+          "id": 30163,
+          "type": "support",
+          "name": "[绽放于赛场的堇花]中山庆典",
+          "title": "[绽放于赛场的堇花]",
+          "characterName": "中山庆典",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30163.png"
+        },
+        {
+          "id": 30161,
+          "type": "support",
+          "name": "[志向远大，展翅高飞]神鹰",
+          "title": "[志向远大，展翅高飞]",
+          "characterName": "神鹰",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30161.png"
+        },
+        {
+          "id": 30157,
+          "type": "support",
+          "name": "[与你共赏的泡沫]曼城茶座",
+          "title": "[与你共赏的泡沫]",
+          "characterName": "曼城茶座",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30157.png"
+        },
+        {
+          "id": 30153,
+          "type": "support",
+          "name": "[暖月]黄金城",
+          "title": "[暖月]",
+          "characterName": "黄金城",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30153.png"
+        },
+        {
+          "id": 30147,
+          "type": "support",
+          "name": "[The frontier]森林宝袋",
+          "title": "[The frontier]",
+          "characterName": "森林宝袋",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30147.png"
+        },
+        {
+          "id": 30134,
+          "type": "support",
+          "name": "[璨烂]目白拉莫娜",
+          "title": "[璨烂]",
+          "characterName": "目白拉莫娜",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30134.png"
+        },
+        {
+          "id": 30130,
+          "type": "support",
+          "name": "[To you]喜嘉奇迹",
+          "title": "[To you]",
+          "characterName": "喜嘉奇迹",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30130.png"
+        },
+        {
+          "id": 30114,
+          "type": "support",
+          "name": "[啊，华丽一族]第一红宝",
+          "title": "[啊，华丽一族]",
+          "characterName": "第一红宝",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30114.png"
+        },
+        {
+          "id": 30112,
+          "type": "support",
+          "name": "[TT Ignition！]双涡轮",
+          "title": "[TT Ignition！]",
+          "characterName": "双涡轮",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30112.png"
+        },
+        {
+          "id": 30053,
+          "type": "support",
+          "name": "[坏蛋，举起手来！]大树快车",
+          "title": "[坏蛋，举起手来！]",
+          "characterName": "大树快车",
+          "rarity": 3,
+          "image": "intel/support/support_card_s_30053.png"
+        }
+      ],
+      "selectableCount": 10,
+      "selectionLimit": 2,
+      "stageCount": 0,
+      "selectedRate": 0.75,
+      "paidDraw": {
+        "limit": 1,
+        "cost": 1500,
+        "drawCount": 10,
+        "guaranteeRarity": 3
+      },
+      "freeDraws": [
+        {
+          "drawType": 1,
+          "label": "免费1抽",
+          "start": "2026-12-18 05:00:00",
+          "end": "2026-12-23 11:59:59",
+          "startTimestamp": 1797541200,
+          "endTimestamp": 1797998399
         }
       ]
     },

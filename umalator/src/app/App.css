@@ -464,6 +464,12 @@ a:hover {
   margin-top: 4px;
 }
 
+.intelFreeDraws span.selection {
+  border-color: #99d8d0;
+  background: #e6fffa;
+  color: #115e59;
+}
+
 .intelFreeDraws span {
   display: inline-flex;
   align-items: center;
@@ -482,6 +488,29 @@ a:hover {
   border-color: rgba(217, 119, 6, 0.28);
   background: #fff7ed;
   color: #b45309;
+}
+
+.intelSelectionRules {
+  padding: 10px 12px;
+  border: 1px solid #99d8d0;
+  border-radius: var(--uma-radius-sm);
+  background: #f0fdfa;
+  color: #134e4a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.intelSelectionRules p {
+  margin: 0;
+}
+
+.intelSelectionRules p + p {
+  margin-top: 6px;
+}
+
+.intelSelectionRules strong {
+  margin-right: 8px;
+  color: #92400e;
 }
 
 .intelGachaFreeSchedule {

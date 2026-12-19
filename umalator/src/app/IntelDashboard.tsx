@@ -33,6 +33,13 @@ type GachaPool = {
   onlyOnce?: boolean;
   selectableCount?: number;
   selectionLimit?: number | null;
+  selectedRate?: number;
+  paidDraw?: {
+    limit: number;
+    cost: number;
+    drawCount: number;
+    guaranteeRarity: number;
+  };
   stageCount?: number;
   rangeStart?: string;
   rangeEnd?: string;
@@ -73,7 +80,7 @@ type IntelData = {
 
 type IntelTab = "gacha" | "events" | "races" | "exchanges";
 type ViewMode = "calendar" | "list";
-type GachaKindFilter = "all" | "character" | "support" | "paid" | "free";
+type GachaKindFilter = "all" | "character" | "support" | "pickTwo" | "paid" | "free";
 type ForecastTimeBasis = "estimated" | "jp";
 
 type PinnedRef = {
@@ -661,7 +668,20 @@ function CardImage({ card }: { card: GachaCard }) {
   );
 }
 
+function supportSelection(pool: GachaPool) {
+  return poolKind(pool) === "support" && !pool.stageCount && pool.selectableCount && pool.selectionLimit
+    ? `${pool.selectableCount}选${pool.selectionLimit}`
+    : "";
+}
+
+function paidDrawLabel(offer: NonNullable<GachaPool["paidDraw"]>) {
+  const draws = offer.drawCount === 10 ? "十连" : `${offer.drawCount}连`;
+  return `付费${draws}限${offer.limit}次`;
+}
+
 function poolSummary(pool: GachaPool, max = 5) {
+  const selection = supportSelection(pool);
+  if (selection) return `支援卡 ${selection}`;
   if (pool.selectableCount) {
     const unit = pool.type.includes("角色") ? "位" : "张";
     const selection = pool.selectionLimit
@@ -723,12 +743,16 @@ function freeDrawEndText(draw: NonNullable<GachaPool["freeDraws"]>[number]) {
   return `${fullDate(draw.end)} 结束${endsBeforeRefresh ? "，结束当天不计入" : ""}`;
 }
 
-function FreeDrawBadges({ pool, inline = false }: { pool: GachaPool; inline?: boolean }) {
+function DrawBadges({ pool, inline = false }: { pool: GachaPool; inline?: boolean }) {
   const freeDraws = pool.freeDraws || [];
-  if (!pool.onlyOnce && !freeDraws.length) return null;
+  const selection = !inline && supportSelection(pool);
+  if (!selection && !pool.paidDraw && !pool.onlyOnce && !freeDraws.length) return null;
   return (
     <div class={`intelFreeDraws ${inline ? "inline" : ""}`}>
-      {pool.onlyOnce && <span class="paid">付费</span>}
+      {selection && <span class="selection">{selection}</span>}
+      {pool.paidDraw ? (
+        <span class="paid">{paidDrawLabel(pool.paidDraw)}</span>
+      ) : pool.onlyOnce && <span class="paid">付费</span>}
       {freeDraws.map((draw) => (
         <span
           title={dateLabel(draw.start, draw.end)}
@@ -738,6 +762,26 @@ function FreeDrawBadges({ pool, inline = false }: { pool: GachaPool; inline?: bo
         </span>
       ))}
     </div>
+  );
+}
+
+function SupportSelectionRules({ pool }: { pool: GachaPool }) {
+  if (!supportSelection(pool)) return null;
+  const offer = pool.paidDraw;
+  return (
+    <section class="intelSelectionRules">
+      <p>
+        从 {pool.selectableCount} 张 SSR 支援卡中选择 {pool.selectionLimit} 张提升概率。
+        {pool.selectedRate != null && `选中后，每张普通单抽概率为 ${pool.selectedRate}%。`}
+      </p>
+      {offer && (
+        <p>
+          <strong>{paidDrawLabel(offer)}</strong>
+          每次消耗 {offer.cost} 付费钻，抽取 {offer.drawCount} 张
+          {offer.guaranteeRarity === 3 && "，必得 SSR"}。普通招募仍可使用。
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -794,7 +838,8 @@ function poolKind(pool: GachaPool): "character" | "support" {
 
 function matchesGachaKind(pool: GachaPool, filter: GachaKindFilter) {
   if (filter === "all") return true;
-  if (filter === "paid") return Boolean(pool.onlyOnce);
+  if (filter === "pickTwo") return supportSelection(pool) === "10选2";
+  if (filter === "paid") return Boolean(pool.onlyOnce || pool.paidDraw);
   if (filter === "free") return Boolean(pool.freeDraws?.length);
   return poolKind(pool) === filter;
 }
@@ -807,6 +852,8 @@ function poolSearchText(pool: GachaPool) {
   return [
     pool.name || "",
     pool.type,
+    supportSelection(pool),
+    pool.paidDraw ? `${paidDrawLabel(pool.paidDraw)} ${pool.paidDraw.cost}付费钻` : "",
     freeDrawText(pool),
     ...pool.cards.flatMap((card) => [
       card.name,
@@ -1342,7 +1389,7 @@ function drawGachaRow(
   ctx.fillStyle = "#18202b";
   drawTextLines(
     ctx,
-    poolSummary(pool, 8),
+    exportPoolSummary(pool),
     textX,
     y + 65,
     startX - textX - 18,
@@ -1640,6 +1687,13 @@ function drawEmptyExportRow(
   ctx.fillText(text, EXPORT_PADDING + 24, y + 46);
 }
 
+function exportPoolSummary(pool: GachaPool) {
+  const summary = poolSummary(pool, 8);
+  return pool.paidDraw
+    ? `${summary} · ${pool.paidDraw.cost}钻${paidDrawLabel(pool.paidDraw)}`
+    : summary;
+}
+
 function exportPoolCards(pool: GachaPool) {
   return pool.cards.slice(0, pool.cards.length <= 50 ? pool.cards.length : 50);
 }
@@ -1833,7 +1887,7 @@ function drawGachaTile(
   ctx.fillStyle = "#475569";
   drawClippedText(
     ctx,
-    poolSummary(pool, 8),
+    exportPoolSummary(pool),
     innerX,
     y + 260,
     innerRight - innerX,
@@ -2188,7 +2242,7 @@ function drawMobileGacha(
   ctx.fillStyle = "#475569";
   drawClippedText(
     ctx,
-    poolSummary(pool, 8),
+    exportPoolSummary(pool),
     innerX,
     y + 205 + titleExtra,
     innerRight - innerX,
@@ -2917,7 +2971,7 @@ function WeekPoolCard({
         />
       )}
       {active && <span class="intelPoolStatus">进行中</span>}
-      <FreeDrawBadges pool={pool} />
+      <DrawBadges pool={pool} />
       {!compact && (!hideMissingImages || hasPreviewImages) && (
         <div class="intelPoolBody">
           <UpPreview pool={pool} hideMissingImages={hideMissingImages} />
@@ -3079,9 +3133,11 @@ function MonthCalendar({
 
 function DetailCard({
   card,
+  fixedPickup = false,
   hideMissingImages = false,
 }: {
   card: GachaCard;
+  fixedPickup?: boolean;
   hideMissingImages?: boolean;
 }) {
   const showImage = Boolean(card.image) || !hideMissingImages;
@@ -3100,6 +3156,7 @@ function DetailCard({
         )}
         <small>
           {cardRarityLabel(card)} · {card.type === "support" ? "支援卡" : "角色"}
+          {fixedPickup && " · 固定 UP"}
         </small>
         {card.singleDrawRate != null && (
           <small class="intelDetailRate">
@@ -3156,6 +3213,7 @@ function GachaDetail({
             <PinToggle pinned={isPinned} onToggle={onTogglePin} />
           )}
         </div>
+        <SupportSelectionRules pool={pool} />
         <FreeDrawSchedule pool={pool} />
         {pool.bannerImage && (
           <img
@@ -3171,6 +3229,7 @@ function GachaDetail({
           {pool.cards.map((card) => (
             <DetailCard
               card={card}
+              fixedPickup={Boolean(supportSelection(pool) && card.singleDrawRate != null)}
               hideMissingImages={hideMissingImages}
               key={`${pool.id}-${card.id}`}
             />
@@ -3508,6 +3567,7 @@ function GachaFilters({
         <option value="all">全部卡池</option>
         <option value="character">角色</option>
         <option value="support">支援卡</option>
+        <option value="pickTwo">支援卡 10选2</option>
         <option value="paid">付费</option>
         <option value="free">送抽</option>
       </select>
@@ -3670,7 +3730,7 @@ function GachaList({
                 <strong>{pool.name || pool.type}</strong>
                 <span>{poolSummary(pool, 12)}</span>
                 <PoolTimeRange pool={pool} isForecast={isForecast} />
-                <FreeDrawBadges pool={pool} inline />
+                <DrawBadges pool={pool} inline />
               </div>
               <UpPreview pool={pool} hideMissingImages={hideMissingImages} />
               {onTogglePin && (
