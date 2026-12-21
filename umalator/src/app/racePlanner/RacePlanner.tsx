@@ -13,6 +13,7 @@ import { PLANNER_CATALOG, planningDate } from "./racePlannerCatalog";
 import { JEWEL_MODEL_VERSION } from "./raceJewelModel";
 import { REFERENCE_WIN_RATE_MODEL_VERSION } from "./raceWinRateModel";
 import { planRaces, type Objective } from "./plan";
+import { dailyJewelRuns, DAILY_DROP_LIMIT } from "./dailyJewelRuns";
 import type { RaceInheritanceDemand } from "./raceInheritanceRecommendation";
 import {
   RACE_PLANNER_STORAGE_KEY,
@@ -166,6 +167,7 @@ function Leaderboard({
               <th>排名</th>
               <th>马娘</th>
               {objective === "jewels" && <th>期望掉钻</th>}
+              <th>刷满 {DAILY_DROP_LIMIT} 次平均局数</th>
               <th>期望粉丝</th>
               <th>推荐红因子</th>
               <th>操作</th>
@@ -184,6 +186,7 @@ function Leaderboard({
                 {objective === "jewels" && (
                   <td data-label="期望掉钻">{entry.expectedDrops.toFixed(2)}</td>
                 )}
+                <td data-label="每日刷满平均局数">{entry.dailyRuns.toFixed(2)} 局</td>
                 <td data-label="期望粉丝">{fans(entry.expectedFans * scale)}</td>
                 <td>
                   <Factors demands={entry.demands as RaceInheritanceDemand[]} />
@@ -415,6 +418,7 @@ export default function RacePlanner() {
     return planRaces(character, routeId, objective, fanBonus, preset);
   }, [character, routeId, objective, fanBonus]);
   const rows = useMemo(() => scheduleRows(schedule), [schedule]);
+  const dailyRuns = useMemo(() => dailyJewelRuns(schedule), [schedule]);
   const warnings = schedule.steps.filter(
     (step) => step.race && step.race.requiredFans > step.totalExpectedFans - step.expectedFans,
   );
@@ -534,8 +538,9 @@ export default function RacePlanner() {
             {[
               ["期望粉丝", fans(schedule.expectedFans)],
               ["参赛次数", schedule.raceCount + schedule.automaticRaces.length],
-              ["期望掉落次数", schedule.expectedDrops.toFixed(2)],
+              ["单局期望掉落", schedule.expectedDrops.toFixed(2)],
               ["训练回合", schedule.steps.length - schedule.raceCount],
+              [`每日刷满 ${DAILY_DROP_LIMIT} 次`, Number.isFinite(dailyRuns) ? `平均 ${dailyRuns.toFixed(2)} 局` : "无法刷满"],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -543,6 +548,12 @@ export default function RacePlanner() {
               </div>
             ))}
           </dl>
+          <details class="raceDailyNote">
+            <summary>每日平均局数怎么算？</summary>
+            每天从 0 次开始重复这套赛程，按各场比赛独立掉落估算。达到 {DAILY_DROP_LIMIT} 次就停，
+            最后一局计一整局，超出的次数不带到次日。
+            {Number.isFinite(dailyRuns) && `按天刷满后，平均每局计入 ${(DAILY_DROP_LIMIT / dailyRuns).toFixed(2)} 次掉落。`}
+          </details>
           {warnings.length > 0 && (
             <p class="raceWarning">
               {warnings.length} 场比赛的报名门槛高于此前的期望粉丝数，请在游戏中确认。

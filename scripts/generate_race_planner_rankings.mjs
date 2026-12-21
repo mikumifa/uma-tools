@@ -9,6 +9,7 @@ async function load(name) {
 }
 
 const { planRaces } = await load("plan");
+const { dailyJewelRuns } = await load("dailyJewelRuns");
 const { PLANNER_CATALOG: catalog } = await load("racePlannerCatalog");
 const { compareScheduleScores, FAN_MODEL } = await load("raceScheduleOptimizer");
 const { JEWEL_MODEL_VERSION } = await load("raceJewelModel");
@@ -35,6 +36,7 @@ function rank(objective) {
       routeId,
       expectedFans: schedule.expectedFans,
       expectedDrops: schedule.expectedDrops,
+      dailyRuns: dailyJewelRuns(schedule),
       raceCount: schedule.raceCount + schedule.automaticRaces.length,
       demands,
     }));

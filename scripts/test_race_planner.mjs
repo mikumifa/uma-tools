@@ -2,7 +2,19 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
-import { preview } from "vite";
+import { resolve } from "node:path";
+import { preview, runnerImport } from "vite";
+
+const { dailyJewelRuns, expectedRunsToLimit } = (
+  await runnerImport(resolve("umalator/src/app/racePlanner/dailyJewelRuns.ts"))
+).module;
+assert.equal(expectedRunsToLimit([], 0), 0);
+assert.equal(expectedRunsToLimit([0, 0]), Infinity);
+assert.equal(expectedRunsToLimit([0.5]), 40);
+assert.equal(expectedRunsToLimit([1, 1, 1]), 7);
+assert.equal(expectedRunsToLimit([1, 0.5], 2), 1.5);
+assert.equal(dailyJewelRuns({ steps: [{ expectedDrops: 1 }], automaticRaces: [{ expectedDrops: 1 }] }), 10);
+assert.throws(() => expectedRunsToLimit([1.1]), RangeError);
 
 const { rankings } = JSON.parse(await readFile("umalator/data/race_planner_rankings.json", "utf8"));
 const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
@@ -37,6 +49,9 @@ try {
   await click("赛程规划");
   await stats.first().waitFor();
   assert.equal(page.url(), base + "race-planner/");
+  assert.equal(await stats.nth(4).textContent(), "平均 11.09 局");
+  await page.locator(".raceDailyNote summary").click();
+  assert.match(await page.locator(".raceDailyNote").innerText(), /1\.80 次掉落/);
   assert.equal(await bonus.inputValue(), "120");
   await bonus.fill("");
   await bonus.blur();
@@ -59,10 +74,15 @@ try {
   const winner = rankings.jewels[0];
   const search = page.getByLabel("搜索排行榜马娘");
   await search.fill(String(winner.charaId));
+  assert.equal(
+    await page.locator('[data-label="每日刷满平均局数"]').first().textContent(),
+    `${winner.dailyRuns.toFixed(2)} 局`,
+  );
   await click(`使用${winner.name}的排名方案`);
   await page.locator("dialog").waitFor({ state: "detached" });
   assert.equal((await saved()).routeId, winner.routeId);
   assert.equal(await stats.nth(2).textContent(), winner.expectedDrops.toFixed(2));
+  assert.equal(await stats.nth(4).textContent(), `平均 ${winner.dailyRuns.toFixed(2)} 局`);
   assert.equal(
     await stats.first().textContent(),
     Math.round(winner.expectedFans * 1.4).toLocaleString("zh-CN"),

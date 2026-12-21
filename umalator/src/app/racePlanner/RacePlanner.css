@@ -100,7 +100,7 @@
 }
 .raceStats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, 1fr) 1.35fr;
   margin: 0;
   padding: 12px 0;
   border-block: 1px solid var(--uma-border);
@@ -111,6 +111,14 @@
 .raceStats > div + div {
   border-left: 1px solid var(--uma-border);
 }
+.raceStats > div:last-child dd { color: var(--uma-accent); }
+.raceDailyNote {
+  color: var(--uma-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.raceDailyNote summary { width: fit-content; cursor: pointer; }
+.raceDailyNote summary:hover { color: var(--uma-accent); }
 .raceStats dt,
 .raceLegend {
   font-size: 12px;
@@ -319,6 +327,18 @@
   .raceStats {
     grid-template-columns: 1.3fr 1fr 1.2fr 1fr;
   }
+  .raceStats > div:last-child {
+    margin-top: 10px;
+    padding-top: 8px;
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    border-left: none;
+    border-top: 1px solid var(--uma-border);
+  }
+  .raceStats > div:last-child dt { font-size: 13px; }
   .raceBar h2 {
     font-size: 16px;
   }
