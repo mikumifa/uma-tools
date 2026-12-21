@@ -903,6 +903,14 @@ def main():
         master,
         out_path=FRONTEND_DATA_DIR / "succession_data.json",
     )
+    subprocess.run(
+        [sys.executable, "scripts/generate_race_planner_data.py", "--master", master],
+        cwd=REPO_ROOT, check=True,
+    )
+    subprocess.run(
+        ["node", "scripts/generate_race_planner_rankings.mjs"],
+        cwd=REPO_ROOT, check=True,
+    )
     # Step 7: intel report data. The Vite build runs this via prebuild, so avoid doing it twice.
     if not args.no_intel and not args.build:
         env = os.environ.copy()

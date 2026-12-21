@@ -1,4 +1,5 @@
 import { Fragment, h } from "preact";
+import { appBasePath } from "./appPaths";
 import { useEffect, useMemo, useState } from "preact/hooks";
 
 import intelData from "@data/results_intel.json";
@@ -188,20 +189,6 @@ type ScheduleReward = {
 
 const data = intelData as IntelData;
 const forecastData = forecastJson as IntelData;
-
-function appBasePath() {
-  if (typeof window === "undefined") return import.meta.env.BASE_URL;
-  const basePath = new URL(import.meta.env.BASE_URL, window.location.href)
-    .pathname;
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-  if (currentPath.endsWith("/intel")) {
-    return `${basePath.replace(/intel\/?$/, "")}`;
-  }
-  if (currentPath.endsWith("/forecast")) {
-    return `${basePath.replace(/forecast\/?$/, "")}`;
-  }
-  return basePath;
-}
 
 function assetUrl(path?: string | null) {
   if (!path) return "";

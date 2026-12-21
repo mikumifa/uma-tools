@@ -2,6 +2,7 @@ import { Fragment, h, type ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import successionData from "@data/succession_data.json";
+import { appBasePath } from "./appPaths";
 
 import "./SuccessionPlanner.css";
 
@@ -330,7 +331,7 @@ const EMPTY_TARGET_FACTOR_PLAN_ENUMERATOR: TargetFactorPlanEnumerator = {
   getRange: () => [],
 };
 const MIN_DISPLAYED_PROBABILITY = 0.00005;
-const APTITUDE_LABELS: Record<AptitudeKey, string> = {
+export const APTITUDE_LABELS: Record<AptitudeKey, string> = {
   turf: "草地",
   dirt: "泥地",
   short: "短距离",
@@ -816,15 +817,6 @@ function loadStoredSuccessionSettings(): StoredSuccessionSettings {
   } catch {
     return fallback;
   }
-}
-
-function appBasePath() {
-  if (typeof window === "undefined") return import.meta.env.BASE_URL;
-  const pathname = window.location.pathname.replace(/\/+$/, "");
-  if (pathname.endsWith("/succession")) {
-    return `${pathname.slice(0, -"/succession".length)}/`;
-  }
-  return new URL(import.meta.env.BASE_URL, window.location.href).pathname;
 }
 
 function assetUrl(path?: string | null) {
@@ -1491,7 +1483,7 @@ type RankedUmaPositionAlternative = {
   position: CompleteDesignPosition;
 };
 
-function FactorIcon({
+export function FactorIcon({
   type,
   compact = false,
 }: {
@@ -1507,7 +1499,7 @@ function FactorIcon({
   );
 }
 
-function RankIcon({
+export function RankIcon({
   value,
   compact = false,
 }: {
@@ -1527,11 +1519,11 @@ function RankIcon({
   );
 }
 
-function UmaPortrait({
+export function UmaPortrait({
   uma,
   large = false,
 }: {
-  uma?: SuccessionUma;
+  uma?: Pick<SuccessionUma, "icon" | "name">;
   large?: boolean;
 }) {
   if (!uma) {
@@ -1557,7 +1549,7 @@ function UmaAptitudeRows({
   uma,
   picker = false,
 }: {
-  uma: SuccessionUma;
+  uma: Pick<SuccessionUma, "aptitudes">;
   picker?: boolean;
 }) {
   return (
@@ -1648,10 +1640,12 @@ function compatibilityTitle(compatibility: PositionCompatibilityScore) {
   ].join("\n");
 }
 
-function UmaSelect({
+export function UmaSelect({
   label,
   value,
   onChange,
+  choices,
+  allowClear = true,
   required = false,
   exclude = [],
   compatibility,
@@ -1664,6 +1658,8 @@ function UmaSelect({
   label: string;
   value: number;
   onChange: (value: number) => void;
+  choices?: Omit<SuccessionUma, "relationTypes">[];
+  allowClear?: boolean;
   required?: boolean;
   exclude?: number[];
   compatibility?: PositionCompatibilityScore;
@@ -1675,10 +1671,11 @@ function UmaSelect({
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const selected = data.umas.find((uma) => uma.id === value);
+  const candidates = choices ?? data.umas;
+  const selected = candidates.find((uma) => uma.id === value);
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const options = data.umas.filter((uma) => {
-    if (uma.id === value) return true;
+  const options = candidates.filter((uma) => {
+    if (!choices && uma.id === value) return true;
     return (
       !normalizedQuery ||
       uma.name.toLocaleLowerCase().includes(normalizedQuery) ||
@@ -1717,7 +1714,7 @@ function UmaSelect({
     >
       <div class="successionUmaSelectTitle">
         <span>{!selected && modeSelector ? "未设置" : label}</span>
-        {selected && (!displayOnly || onClear) && (
+        {allowClear && selected && (!displayOnly || onClear) && (
           <button
             type="button"
             onClick={() => (onClear ? onClear() : onChange(0))}
@@ -1733,7 +1730,10 @@ function UmaSelect({
           class="successionUmaTrigger"
           aria-label={label}
           disabled={displayOnly}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            if (choices) setQuery("");
+            setOpen(true);
+          }}
         >
           {selected ? (
             <Fragment>

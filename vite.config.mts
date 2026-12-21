@@ -32,89 +32,28 @@ function legacyCnRedirect() {
   };
 }
 
-const intelHtml = `<!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>赛马娘活动情报汇总</title>
-		<link rel="icon" type="image/png" href="../favicon.ico">
-		<script type="module" crossorigin src="../bundle.js"></script>
-		<link rel="stylesheet" crossorigin href="../bundle.css">
-	</head>
-	<body>
-		<div id="app"></div>
-	</body>
-</html>
-`;
-
-const successionHtml = `<!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>种马设计</title>
-		<link rel="icon" type="image/png" href="../favicon.ico">
-		<script type="module" crossorigin src="../bundle.js"></script>
-		<link rel="stylesheet" crossorigin href="../bundle.css">
-	</head>
-	<body>
-		<div id="app"></div>
-	</body>
-</html>
-`;
-
-const forecastHtml = `<!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>赛马娘日服前瞻</title>
-		<link rel="icon" type="image/png" href="../favicon.ico">
-		<script type="module" crossorigin src="../bundle.js"></script>
-		<link rel="stylesheet" crossorigin href="../bundle.css">
-	</head>
-	<body>
-		<div id="app"></div>
-	</body>
-</html>
-`;
-
-function intelRouteHtml() {
+function pageRouteHtml(route: string, title: string) {
   return {
-    name: "intel-route-html",
+    name: `${route}-route-html`,
     writeBundle(options) {
       if (!options.dir) return;
-      const intelDir = path.resolve(options.dir, "intel");
-      fs.mkdirSync(intelDir, { recursive: true });
-      fs.writeFileSync(path.join(intelDir, "index.html"), intelHtml);
-    },
-  };
-}
-
-function successionRouteHtml() {
-  return {
-    name: "succession-route-html",
-    writeBundle(options) {
-      if (!options.dir) return;
-      const successionDir = path.resolve(options.dir, "succession");
-      fs.mkdirSync(successionDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(successionDir, "index.html"),
-        successionHtml,
-      );
-    },
-  };
-}
-
-function forecastRouteHtml() {
-  return {
-    name: "forecast-route-html",
-    writeBundle(options) {
-      if (!options.dir) return;
-      const forecastDir = path.resolve(options.dir, "forecast");
-      fs.mkdirSync(forecastDir, { recursive: true });
-      fs.writeFileSync(path.join(forecastDir, "index.html"), forecastHtml);
+      const directory = path.resolve(options.dir, route);
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(path.join(directory, "index.html"), `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title}</title>
+    <link rel="icon" type="image/png" href="../favicon.ico">
+    <script type="module" crossorigin src="../bundle.js"></script>
+    <link rel="stylesheet" crossorigin href="../bundle.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
+`);
     },
   };
 }
@@ -127,9 +66,10 @@ export default defineConfig(({ mode }) => {
     plugins: [
       preact(),
       legacyCnRedirect(),
-      intelRouteHtml(),
-      successionRouteHtml(),
-      forecastRouteHtml(),
+      pageRouteHtml("intel", "赛马娘活动情报汇总"),
+      pageRouteHtml("succession", "种马设计"),
+      pageRouteHtml("race-planner", "赛程规划"),
+      pageRouteHtml("forecast", "赛马娘日服前瞻"),
     ],
     define: {
       CC_DEBUG: JSON.stringify(debug),

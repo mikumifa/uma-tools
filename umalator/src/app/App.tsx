@@ -1,4 +1,6 @@
 import { h, Fragment, render } from "preact";
+import { lazy, Suspense } from "preact/compat";
+import { initialAppPage, pathForPage, type AppPage } from "./appPaths";
 import {
   useState,
   useReducer,
@@ -50,6 +52,9 @@ import { Histogram } from "@components/Histogram";
 import { ProgressBar } from "@components/ProgressBar";
 
 import "./App.css";
+import "./racePlanner/RacePlanner.css";
+
+const RacePlanner = lazy(() => import("./racePlanner/RacePlanner"));
 
 const DEFAULT_COURSE_ID = 10606;
 const DEFAULT_SAMPLES = 500;
@@ -608,41 +613,6 @@ const enum Mode {
   Chart,
 }
 
-type AppPage = "simulator" | "succession" | "intel" | "forecast";
-
-function appBasePath() {
-  const basePath = new URL(import.meta.env.BASE_URL, window.location.href)
-    .pathname;
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-  const pageSuffix = currentPath.match(/\/(intel|succession|forecast)$/)?.[1];
-  return pageSuffix
-    ? `${basePath.replace(new RegExp(`${pageSuffix}\\/?$`), "")}`
-    : basePath;
-}
-
-function pathForPage(page: AppPage) {
-  const basePath = appBasePath();
-  if (page === "intel") {
-    return `${basePath.replace(/\/$/, "")}/intel/`;
-  }
-  if (page === "forecast") {
-    return `${basePath.replace(/\/$/, "")}/forecast/`;
-  }
-  if (page === "succession") {
-    return `${basePath.replace(/\/$/, "")}/succession/`;
-  }
-  return basePath;
-}
-
-function initialAppPage(): AppPage {
-  if (typeof window === "undefined") return "simulator";
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
-  if (currentPath.endsWith("/intel")) return "intel";
-  if (currentPath.endsWith("/forecast")) return "forecast";
-  if (currentPath.endsWith("/succession")) return "succession";
-  return "simulator";
-}
-
 function AppNav({
   activePage,
   setActivePage,
@@ -676,6 +646,13 @@ function AppNav({
           onClick={() => setActivePage("succession")}
         >
           种马设计
+        </button>
+        <button
+          type="button"
+          class={activePage === "race-planner" ? "selected" : ""}
+          onClick={() => setActivePage("race-planner")}
+        >
+          赛程规划
         </button>
         <button
           type="button"
@@ -1659,6 +1636,10 @@ function App() {
           <ForecastDashboard />
         ) : activePage === "succession" ? (
           <SuccessionPlanner />
+        ) : activePage === "race-planner" ? (
+          <Suspense fallback={<p role="status">正在加载赛程…</p>}>
+            <RacePlanner />
+          </Suspense>
         ) : (
           <Fragment>
             <div

@@ -1,0 +1,584 @@
+import { h, Fragment, type ComponentChildren } from "preact";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import succession from "@data/succession_data.json";
+import rankings from "@data/race_planner_rankings.json";
+import {
+  APTITUDE_LABELS,
+  FactorIcon,
+  RankIcon,
+  UmaPortrait,
+  UmaSelect,
+} from "../SuccessionPlanner";
+import { PLANNER_CATALOG, planningDate } from "./racePlannerCatalog";
+import { JEWEL_MODEL_VERSION } from "./raceJewelModel";
+import { REFERENCE_WIN_RATE_MODEL_VERSION } from "./raceWinRateModel";
+import { planRaces, type Objective } from "./plan";
+import type { RaceInheritanceDemand } from "./raceInheritanceRecommendation";
+import {
+  RACE_PLANNER_STORAGE_KEY,
+  RACE_PLANNER_SETTINGS_VERSION,
+  DEFAULT_PLANNER_FAN_BONUS,
+  plannerFanBonus,
+} from "./racePlannerPreferences";
+import { exportCsv, extraRacePlan, scheduleRows, type Row } from "./scheduleRows";
+
+const characters = PLANNER_CATALOG.characters.map((character) => ({
+  ...character,
+  icon: succession.umas.find((uma) => uma.id === character.id)?.icon,
+}));
+const byId = new Map(characters.map((character) => [character.id, character]));
+const objectives = ["fans", "jewels"] as const;
+const rankingsCurrent =
+  rankings.masterSha256 === PLANNER_CATALOG.masterSha256 &&
+  rankings.winRateModelVersion === REFERENCE_WIN_RATE_MODEL_VERSION &&
+  rankings.jewelModelVersion === JEWEL_MODEL_VERSION;
+const aptitudes = ["turf", "dirt", "short", "mile", "middle", "long"] as const;
+type Settings = { charaId: number; routeId: number; objective: Objective; fanBonus: number };
+const defaults: Settings = {
+  charaId: 1001,
+  routeId: 0,
+  objective: "fans",
+  fanBonus: DEFAULT_PLANNER_FAN_BONUS,
+};
+
+function loadSettings(): Settings {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RACE_PLANNER_STORAGE_KEY) || "null");
+    if (!byId.has(saved?.charaId)) return defaults;
+    return {
+      charaId: saved.charaId,
+      routeId: Number(saved.routeId) || 0,
+      objective: saved.objective === "jewels" ? "jewels" : "fans",
+      fanBonus: Math.min(1000, plannerFanBonus(saved)),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function fans(value: number) {
+  return Math.round(value).toLocaleString("zh-CN");
+}
+
+function Dialog({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ComponentChildren;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+      dialog.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      class="raceDialog successionPickerDialog"
+      aria-label={title}
+      onCancel={close}
+      onClick={(event) => {
+        if (event.target === ref.current) close();
+      }}
+    >
+      <header class="successionPickerHeader">
+        <h3>{title}</h3>
+        <button class="successionPickerClose" onClick={close} aria-label="关闭">
+          ×
+        </button>
+      </header>
+      {children}
+    </dialog>
+  );
+}
+
+function Factors({ demands }: { demands: RaceInheritanceDemand[] }) {
+  return (
+    <div class="raceFactors">
+      {demands.length
+        ? demands.map(({ type, stars, slots }) => (
+            <span key={type} title={`${APTITUDE_LABELS[type]}至少 ${stars} 星，占 ${slots} 个槽位`}>
+              <FactorIcon type={type} compact />
+              {stars}★
+            </span>
+          ))
+        : "无需额外红因子"}
+    </div>
+  );
+}
+
+function Leaderboard({
+  settings,
+  patch,
+  close,
+}: {
+  settings: Settings;
+  patch: (value: Partial<Settings>) => void;
+  close: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const { objective, fanBonus } = settings;
+  const scale = (100 + fanBonus) / (100 + rankings.fanBonus);
+  const entries = rankings.rankings[objective]
+    .map((entry, index) => ({ ...entry, rank: index + 1 }))
+    .filter(
+      (entry) => entry.name.includes(query.trim()) || String(entry.charaId).includes(query.trim()),
+    );
+  return (
+    <Dialog title="赛程排行榜" close={close}>
+      <div class="successionPickerToolbar">
+        <label class="successionPickerSearch">
+          <input
+            type="text"
+            autoFocus
+            value={query}
+            aria-label="搜索排行榜马娘"
+            placeholder="输入马娘名称或 ID"
+            onInput={(event) => setQuery(event.currentTarget.value)}
+          />
+        </label>
+        <div class="intelTabs" role="group" aria-label="排行榜优化目标">
+          {objectives.map((value) => (
+            <button
+              key={value}
+              class={objective === value ? "selected" : ""}
+              aria-pressed={objective === value}
+              onClick={() => patch({ objective: value })}
+            >
+              {value === "fans" ? "期望粉丝" : "期望掉钻"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="raceScroll" key={objective + query}>
+        <table aria-label="马娘赛程排名">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>马娘</th>
+              {objective === "jewels" && <th>期望掉钻</th>}
+              <th>期望粉丝</th>
+              <th>推荐红因子</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <tr key={entry.charaId}>
+                <td class="racePlace">{entry.rank}</td>
+                <td>
+                  <strong class="raceName">
+                    <UmaPortrait uma={byId.get(entry.charaId)} />
+                    {entry.name}
+                  </strong>
+                </td>
+                {objective === "jewels" && (
+                  <td data-label="期望掉钻">{entry.expectedDrops.toFixed(2)}</td>
+                )}
+                <td data-label="期望粉丝">{fans(entry.expectedFans * scale)}</td>
+                <td>
+                  <Factors demands={entry.demands as RaceInheritanceDemand[]} />
+                </td>
+                <td>
+                  <button
+                    aria-label={`使用${entry.name}的排名方案`}
+                    onClick={() => {
+                      patch({ charaId: entry.charaId, routeId: entry.routeId });
+                      close();
+                    }}
+                  >
+                    使用方案
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!entries.length && <p class="successionPickerEmpty">没有符合条件的马娘</p>}
+      </div>
+      <footer class="successionPickerFooter">
+        荣耀女神杯 · 粉丝加成 {fanBonus}% · 已含 1.10 修正 · {entries.length} 位
+      </footer>
+    </Dialog>
+  );
+}
+
+function raceInfo(row: Row) {
+  if (!row.race) return row.automatic ? "剧本" : "训练";
+  return [row.grade, APTITUDE_LABELS[row.race.ground], row.race.distance + "m"].join(" · ");
+}
+
+function RaceList({ rows }: { rows: Row[] }) {
+  return (
+    <div class="raceScroll">
+      <table aria-label="最优赛程">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>比赛</th>
+            <th>连续出赛</th>
+            <th>胜率</th>
+            <th>基础粉丝</th>
+            <th>期望粉丝</th>
+            <th>期望掉落次数</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows
+            .filter((row) => row.race || row.automatic)
+            .map((row) => (
+              <tr key={row.turn + row.name}>
+                <td>
+                  {planningDate(row.turn)}
+                  {row.automatic && <small>回合结束后</small>}
+                </td>
+                <td>
+                  <strong>{row.name}</strong>
+                  <small>
+                    {raceInfo(row)}
+                    {row.race && row.fixed && " · 生涯目标"}
+                  </small>
+                </td>
+                <td>{row.streak || "—"}</td>
+                <td>{(row.winProbability * 100).toFixed(1)}%</td>
+                <td>
+                  {fans(row.baseFans)}
+                  {row.lossPlace && (
+                    <small>
+                      未夺冠预计第 {row.lossPlace} 名 · {fans(row.lossFans)} 粉丝
+                    </small>
+                  )}
+                </td>
+                <td>{fans(row.expectedFans)}</td>
+                <td>{row.expectedDrops.toFixed(3)}</td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Calendar({ rows }: { rows: Row[] }) {
+  const [turn, setTurn] = useState<number>();
+  const byTurn = new Map(rows.filter((row) => !row.automatic).map((row) => [row.turn, row]));
+  const selected = rows.filter((row) => row.turn === turn);
+  return (
+    <div class="raceYears" aria-label="最优赛程日历">
+      {["初级年", "经典年", "高级年"].map((year, index) => (
+        <section key={year}>
+          <header>
+            <strong>{year}</strong>
+            <span>上半月</span>
+            <span>下半月</span>
+          </header>
+          {Array.from({ length: 12 }, (_, month) => (
+            <div key={month} class={index * 24 + month * 2 + 2 < rows[0].turn ? "beforeDebut" : ""}>
+              <b>{month + 1}月</b>
+              {[1, 2].map((half) => {
+                const date = index * 24 + month * 2 + half;
+                const row = byTurn.get(date);
+                if (!row)
+                  return (
+                    <span class="raceOutside" key={half}>
+                      —
+                    </span>
+                  );
+                return (
+                  <button
+                    key={half}
+                    class={row.fixed ? "goal" : row.race ? "race" : "training"}
+                    aria-label={
+                      planningDate(date) + "，" + (row.fixed ? "生涯目标，" : "") + row.name
+                    }
+                    onClick={() => setTurn(date)}
+                  >
+                    <strong>{row.name}</strong>
+                    {row.race && <small>{raceInfo(row)}</small>}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </section>
+      ))}
+      {turn && (
+        <Dialog title={planningDate(turn)} close={() => setTurn(undefined)}>
+          <div class="raceDetails">
+            {selected.map((row) => (
+              <section key={row.name}>
+                <small>
+                  {row.automatic
+                    ? "回合结束后 · 剧本赛"
+                    : row.fixed
+                      ? "生涯目标"
+                      : `第 ${row.turn} 回合`}
+                </small>
+                <h3>{row.name}</h3>
+                {(row.race || row.automatic) && (
+                  <Fragment>
+                    <p>
+                      {raceInfo(row)} · 胜率 {(row.winProbability * 100).toFixed(1)}%
+                      {row.streak > 0 && ` · 连续出赛 ${row.streak} 场`}
+                    </p>
+                    <p>
+                      期望粉丝 {fans(row.expectedFans)} · 期望掉落 {row.expectedDrops.toFixed(3)} 次
+                    </p>
+                  </Fragment>
+                )}
+              </section>
+            ))}
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function FanBonus({ value, change }: { value: number; change: (value: number) => void }) {
+  const [draft, setDraft] = useState<string>();
+  return (
+    <label>
+      粉丝加成（%）
+      <input
+        type="number"
+        inputMode="decimal"
+        min={0}
+        max={1000}
+        step="any"
+        aria-label="粉丝加成百分比"
+        value={draft ?? value}
+        onInput={({ currentTarget: input }) => {
+          setDraft(input.value);
+          if (input.value && input.validity.valid) change(input.valueAsNumber);
+        }}
+        onBlur={({ currentTarget: input }) => {
+          setDraft(undefined);
+          if (input.value) change(Math.max(0, Math.min(1000, input.valueAsNumber)));
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
+      />
+    </label>
+  );
+}
+
+export default function RacePlanner() {
+  const [settings, setSettings] = useState(loadSettings);
+  const [storageError, setStorageError] = useState(false);
+  const [showRanking, setShowRanking] = useState(false);
+  const [list, setList] = useState(false);
+  const [status, setStatus] = useState("");
+  const patch = (changes: Partial<Settings>) =>
+    setSettings((current) => ({ ...current, ...changes }));
+  useLayoutEffect(() => {
+    setStatus("");
+    try {
+      localStorage.setItem(
+        RACE_PLANNER_STORAGE_KEY,
+        JSON.stringify({ ...settings, version: RACE_PLANNER_SETTINGS_VERSION }),
+      );
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }, [settings]);
+
+  const { charaId, routeId, objective, fanBonus } = settings;
+  const character = byId.get(charaId) || characters[0];
+  const {
+    calendar,
+    demands,
+    aptitudes: planned,
+    schedule,
+    error,
+  } = useMemo(() => {
+    const ranked = rankings.rankings[objective].find((entry) => entry.charaId === character.id);
+    const route =
+      routeId ||
+      PLANNER_CATALOG.routes.find((item) => item.charaId === character.id && item.scenarioId === 0)
+        ?.id;
+    const preset =
+      rankingsCurrent && ranked && ranked.routeId === route
+        ? (ranked.demands as RaceInheritanceDemand[])
+        : undefined;
+    return planRaces(character, routeId, objective, fanBonus, preset);
+  }, [character, routeId, objective, fanBonus]);
+  const rows = useMemo(() => scheduleRows(schedule), [schedule]);
+  const warnings = schedule.steps.filter(
+    (step) => step.race && step.race.requiredFans > step.totalExpectedFans - step.expectedFans,
+  );
+  async function copyPlan() {
+    try {
+      await navigator.clipboard.writeText(extraRacePlan(schedule));
+      setStatus("已复制参赛计划，包含在线比赛 ID 和离线赛程。");
+    } catch {
+      setStatus("无法访问剪贴板，请检查浏览器的复制权限。");
+    }
+  }
+
+  return (
+    <main class="successionPlanner racePlanner">
+      <section class="successionPanel">
+        <header class="raceBar">
+          <h2>
+            赛程规划 <small>{calendar.scenario.name}</small>
+          </h2>
+          <div>
+            <button onClick={() => setSettings(defaults)}>重置规划</button>
+            <button
+              disabled={!rankingsCurrent}
+              title={rankingsCurrent ? undefined : "排行榜数据待更新"}
+              onClick={() => setShowRanking(true)}
+            >
+              排行榜
+            </button>
+          </div>
+        </header>
+        <div class="raceSetup">
+          <UmaSelect
+            label="育成马娘"
+            choices={characters}
+            required
+            allowClear={false}
+            value={character.id}
+            onChange={(id) => {
+              if (id !== character.id) patch({ charaId: id, routeId: 0 });
+            }}
+          />
+          <div>
+            <div class="raceControls">
+              <div>
+                优化目标
+                <div class="intelTabs" role="group" aria-label="优化目标">
+                  {objectives.map((value) => (
+                    <button
+                      key={value}
+                      class={objective === value ? "selected" : ""}
+                      aria-pressed={objective === value}
+                      onClick={() => patch({ objective: value })}
+                    >
+                      {value === "fans" ? "刷粉丝" : "挂钻"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <FanBonus value={fanBonus} change={(value) => patch({ fanBonus: value })} />
+              {calendar.routes.length > 1 && (
+                <label>
+                  生涯目标路线
+                  <select
+                    value={routeId || calendar.routes[0].id}
+                    onChange={(event) => patch({ routeId: Number(event.currentTarget.value) })}
+                  >
+                    {calendar.routes.map((route) => (
+                      <option key={route.id} value={route.id}>
+                        路线 {route.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            {!error && (
+              <div class="raceInheritance">
+                <strong>推荐红因子</strong>
+                <Factors demands={demands} />
+                <div class="raceRanks">
+                  {aptitudes.map((key) => (
+                    <span key={key}>
+                      {APTITUDE_LABELS[key]} <RankIcon value={character.aptitudes[key]} compact />
+                      {planned[key] !== character.aptitudes[key] && (
+                        <Fragment>
+                          → <RankIcon value={planned[key]} compact />
+                        </Fragment>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        {storageError && <p role="status">当前浏览器无法保存规划设置，关闭页面后设置会丢失。</p>}
+      </section>
+
+      {showRanking && (
+        <Leaderboard settings={settings} patch={patch} close={() => setShowRanking(false)} />
+      )}
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : (
+        <section class="successionPanel">
+          <header class="raceBar">
+            <h2>{objective === "fans" ? "期望粉丝最优赛程" : "期望掉钻最优赛程"}</h2>
+            <div>
+              <button onClick={copyPlan}>复制参赛计划</button>
+              <button onClick={() => exportCsv(rows, character.name, calendar.scenario.name)}>
+                导出 CSV
+              </button>
+            </div>
+          </header>
+          {status && <p role="status">{status}</p>}
+          <dl class="raceStats">
+            {[
+              ["期望粉丝", fans(schedule.expectedFans)],
+              ["参赛次数", schedule.raceCount + schedule.automaticRaces.length],
+              ["期望掉落次数", schedule.expectedDrops.toFixed(2)],
+              ["训练回合", schedule.steps.length - schedule.raceCount],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {warnings.length > 0 && (
+            <p class="raceWarning">
+              {warnings.length} 场比赛的报名门槛高于此前的期望粉丝数，请在游戏中确认。
+            </p>
+          )}
+          <div class="raceBar">
+            <div class="intelTabs" role="group" aria-label="赛程显示方式">
+              <button
+                aria-pressed={!list}
+                class={!list ? "selected" : ""}
+                onClick={() => setList(false)}
+              >
+                赛程日历
+              </button>
+              <button
+                aria-pressed={list}
+                class={list ? "selected" : ""}
+                onClick={() => setList(true)}
+              >
+                列表
+              </button>
+            </div>
+            <div class="raceLegend">
+              {!list && (
+                <Fragment>
+                  <span>生涯目标</span>
+                  <span>参赛</span>
+                  <span>训练</span>
+                </Fragment>
+              )}
+              <small>含剧本赛 {schedule.automaticRaces.length} 场，决赛仅计入汇总</small>
+            </div>
+          </div>
+          {list ? <RaceList rows={rows} /> : <Calendar rows={rows} />}
+        </section>
+      )}
+    </main>
+  );
+}

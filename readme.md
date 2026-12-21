@@ -12,6 +12,20 @@ This runs `vite` (Preact preset) to serve the app on port 8000 with rebuilds.
 - `npm run build`: Vite build to `dist/` (data lives in `umalator/data`).
 - `npm run preview`: Preview the production build locally.
 
+The race planner lives at `/race-planner/`, next to 种马设计. It calculates
+荣耀女神杯 schedules and stores preferences in the current browser. To refresh
+just the race data and both rankings, run these commands from the project root
+after installing the npm dependencies.
+
+```
+python scripts/generate_race_planner_data.py
+node scripts/generate_race_planner_rankings.mjs
+```
+
+After building, run `node scripts/test_race_planner.mjs` to check navigation,
+saved settings, rankings, and exports in headless Chrome. Set `UMA_EXPORT_BROWSER`
+to use another Chromium executable.
+
 Data updates
 
 After replacing `master.mdb`, run:
