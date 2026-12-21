@@ -16,7 +16,12 @@ const { JEWEL_MODEL_VERSION } = await load("raceJewelModel");
 const { REFERENCE_WIN_RATE_MODEL_VERSION } = await load("raceWinRateModel");
 
 function rank(objective) {
-  const compare = (a, b) => compareScheduleScores(b.schedule, a.schedule, objective);
+  const compare = (a, b) => {
+    if (objective === "jewels" && a.dailyRuns !== b.dailyRuns) {
+      return a.dailyRuns - b.dailyRuns;
+    }
+    return compareScheduleScores(b.schedule, a.schedule, objective);
+  };
   const rows = catalog.characters.map((character) => {
     const routes = catalog.routes.filter(
       (route) => route.charaId === character.id && route.scenarioId === 0,
@@ -24,19 +29,21 @@ function rank(objective) {
     const [best] = routes
       .map(({ id }) => ({ routeId: id, ...planRaces(character, id, objective, 0) }))
       .filter((plan) => !plan.error)
+      .map((plan) => ({ ...plan, dailyRuns: dailyJewelRuns(plan.schedule) }))
       .sort((a, b) => compare(a, b) || a.routeId - b.routeId);
     if (!best) throw new Error(`No ${objective} schedule for ${character.name}`);
+    if (!Number.isFinite(best.dailyRuns)) throw new Error(`Cannot reach drop limit for ${character.name}`);
     return { charaId: character.id, name: character.name, ...best };
   });
   return rows
     .sort((a, b) => compare(a, b) || a.charaId - b.charaId)
-    .map(({ charaId, name, routeId, schedule, demands }) => ({
+    .map(({ charaId, name, routeId, schedule, demands, dailyRuns }) => ({
       charaId,
       name,
       routeId,
       expectedFans: schedule.expectedFans,
       expectedDrops: schedule.expectedDrops,
-      dailyRuns: dailyJewelRuns(schedule),
+      dailyRuns,
       raceCount: schedule.raceCount + schedule.automaticRaces.length,
       demands,
     }));

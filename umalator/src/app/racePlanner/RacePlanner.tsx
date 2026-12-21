@@ -155,7 +155,7 @@ function Leaderboard({
               aria-pressed={objective === value}
               onClick={() => patch({ objective: value })}
             >
-              {value === "fans" ? "期望粉丝" : "期望掉钻"}
+              {value === "fans" ? "期望粉丝" : "挂钻局数"}
             </button>
           ))}
         </div>
@@ -166,9 +166,13 @@ function Leaderboard({
             <tr>
               <th>排名</th>
               <th>马娘</th>
-              {objective === "jewels" && <th>期望掉钻</th>}
-              <th>刷满 {DAILY_DROP_LIMIT} 次平均局数</th>
-              <th>期望粉丝</th>
+              <th aria-sort={objective === "jewels" ? "ascending" : undefined}>
+                刷满 {DAILY_DROP_LIMIT} 次平均局数{objective === "jewels" && " ↑"}
+              </th>
+              {objective === "jewels" && <th>单局期望掉钻</th>}
+              <th aria-sort={objective === "fans" ? "descending" : undefined}>
+                期望粉丝{objective === "fans" && " ↓"}
+              </th>
               <th>推荐红因子</th>
               <th>操作</th>
             </tr>
@@ -183,10 +187,12 @@ function Leaderboard({
                     {entry.name}
                   </strong>
                 </td>
+                <td data-label="每日刷满平均局数">
+                  {entry.dailyRuns.toFixed(objective === "jewels" ? 4 : 2)} 局
+                </td>
                 {objective === "jewels" && (
-                  <td data-label="期望掉钻">{entry.expectedDrops.toFixed(2)}</td>
+                  <td data-label="单局期望掉钻">{entry.expectedDrops.toFixed(2)}</td>
                 )}
-                <td data-label="每日刷满平均局数">{entry.dailyRuns.toFixed(2)} 局</td>
                 <td data-label="期望粉丝">{fans(entry.expectedFans * scale)}</td>
                 <td>
                   <Factors demands={entry.demands as RaceInheritanceDemand[]} />
@@ -209,7 +215,9 @@ function Leaderboard({
         {!entries.length && <p class="successionPickerEmpty">没有符合条件的马娘</p>}
       </div>
       <footer class="successionPickerFooter">
-        荣耀女神杯 · 粉丝加成 {fanBonus}% · 已含 1.10 修正 · {entries.length} 位
+        {objective === "jewels"
+          ? `按刷满 ${DAILY_DROP_LIMIT} 次的平均局数从少到多排序`
+          : `荣耀女神杯 · 粉丝加成 ${fanBonus}% · 已含 1.10 修正`} · {entries.length} 位
       </footer>
     </Dialog>
   );
@@ -550,8 +558,8 @@ export default function RacePlanner() {
           </dl>
           <details class="raceDailyNote">
             <summary>每日平均局数怎么算？</summary>
-            每天从 0 次开始重复这套赛程，按各场比赛独立掉落估算。达到 {DAILY_DROP_LIMIT} 次就停，
-            最后一局计一整局，超出的次数不带到次日。
+            按各场比赛独立掉落计算单局掉落次数的分布。每天重复这套赛程，达到 {DAILY_DROP_LIMIT} 次就停，
+            最后一局计一整局。把每个局数乘以恰好在该局首次刷满的概率，再相加得到平均局数。
             {Number.isFinite(dailyRuns) && `按天刷满后，平均每局计入 ${(DAILY_DROP_LIMIT / dailyRuns).toFixed(2)} 次掉落。`}
           </details>
           {warnings.length > 0 && (

@@ -22,6 +22,11 @@ python scripts/generate_race_planner_data.py
 node scripts/generate_race_planner_rankings.mjs
 ```
 
+The jewel leaderboard orders recommended schedules by the expected number of
+runs to reach 20 drops each day, lowest first. It weights each possible first
+completion run by its probability, counting the final run in full. The fan
+leaderboard still orders schedules by expected fans, highest first.
+
 After building, run `node scripts/test_race_planner.mjs` to check navigation,
 saved settings, rankings, and exports in headless Chrome. Set `UMA_EXPORT_BROWSER`
 to use another Chromium executable.

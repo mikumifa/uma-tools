@@ -2,20 +2,22 @@ import type { ScheduleResult } from "./raceScheduleOptimizer";
 
 export const DAILY_DROP_LIMIT = 20;
 
-// Each race is a Bernoulli trial. Only counts below the daily threshold
-// need to be stored: any larger outcome has no remaining runs to pay for.
+// Convolve the individual race probabilities into a full-run distribution.
+// The last bin collects every outcome at or above the daily limit.
 export function expectedRunsToLimit(
   probabilities: readonly number[],
   limit = DAILY_DROP_LIMIT,
 ): number {
   if (!Number.isInteger(limit) || limit < 0) throw new RangeError("Invalid drop limit");
   if (limit === 0) return 0;
-  const mass = new Float64Array(limit);
+  const mass = new Float64Array(limit + 1);
   mass[0] = 1;
   let anyDrop = 0;
-  for (const p of probabilities) {
+  // Identical sets of races must tie even if run in a different order.
+  for (const p of [...probabilities].sort((a, b) => a - b)) {
     if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError("Invalid drop probability");
     if (!p) continue;
+    mass[limit] += mass[limit - 1] * p;
     for (let k = limit - 1; k > 0; k--) {
       mass[k] = mass[k] * (1 - p) + mass[k - 1] * p;
     }
@@ -24,15 +26,28 @@ export function expectedRunsToLimit(
   }
   if (!anyDrop) return Infinity;
 
-  // T(r) = 1 + P(0)T(r) + sum_{0 < k < r} P(k)T(r-k).
-  // The last run counts once even if its drops exceed the remaining quota.
-  const runs = new Float64Array(limit + 1);
-  for (let remaining = 1; remaining <= limit; remaining++) {
-    let cost = 1;
-    for (let k = 1; k < remaining; k++) cost += mass[k] * runs[remaining - k];
-    runs[remaining] = cost / anyDrop;
+  // Sum n * P(first reaching the limit on run n). Group zero-drop runs
+  // analytically: the m-th nonempty run occurs on average at m / P(X > 0).
+  // This includes all zero-drop runs without truncating an infinite tail.
+  for (let k = 1; k <= limit; k++) mass[k] /= anyDrop;
+  const unfinished = new Float64Array(limit);
+  unfinished[0] = 1;
+  let expected = 0;
+  for (let m = 1; m <= limit; m++) {
+    let firstHit = 0;
+    // Descending order keeps the newly advanced states for the next run.
+    for (let total = limit - 1; total >= m - 1; total--) {
+      const before = unfinished[total];
+      if (!before) continue;
+      unfinished[total] = 0;
+      for (let k = 1; k <= limit; k++) {
+        if (total + k >= limit) firstHit += before * mass[k];
+        else unfinished[total + k] += before * mass[k];
+      }
+    }
+    expected += m * firstHit;
   }
-  return runs[limit];
+  return expected / anyDrop;
 }
 
 export function dailyJewelRuns(schedule: Pick<ScheduleResult, "steps" | "automaticRaces">) {

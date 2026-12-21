@@ -300,6 +300,13 @@
   }
 }
 
+@media (min-width: 741px) and (max-width: 860px) {
+  .raceDialog .raceScroll th,
+  .raceDialog .raceScroll td {
+    padding-inline: 5px;
+  }
+}
+
 @media (max-width: 740px) {
   .raceSetup {
     grid-template-columns: minmax(0, 1fr);
