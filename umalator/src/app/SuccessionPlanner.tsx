@@ -39,6 +39,7 @@ type SuccessionUma = {
   id: number;
   name: string;
   icon?: string | null;
+  aliases?: string[];
   aptitudes: Record<AptitudeKey, number>;
   relationTypes: number[];
 };
@@ -821,6 +822,7 @@ function loadStoredSuccessionSettings(): StoredSuccessionSettings {
 
 function assetUrl(path?: string | null) {
   if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
   return `${appBasePath()}${path.replace(/^\/+/, "")}`;
 }
 
@@ -1526,17 +1528,20 @@ export function UmaPortrait({
   uma?: Pick<SuccessionUma, "icon" | "name">;
   large?: boolean;
 }) {
+  const [failedSrc, setFailedSrc] = useState("");
   if (!uma) {
     return (
       <span class={`successionPortrait empty ${large ? "large" : ""}`}>?</span>
     );
   }
-  return uma.icon ? (
+  const src = uma.icon ? assetUrl(uma.icon) : "";
+  return src && failedSrc !== src ? (
     <img
       class={`successionPortrait ${large ? "large" : ""}`}
-      src={assetUrl(uma.icon)}
+      src={src}
       alt=""
       loading="lazy"
+      onError={() => setFailedSrc(src)}
     />
   ) : (
     <span class={`successionPortrait fallback ${large ? "large" : ""}`}>
@@ -1679,6 +1684,11 @@ export function UmaSelect({
     return (
       !normalizedQuery ||
       uma.name.toLocaleLowerCase().includes(normalizedQuery) ||
+      Boolean(
+        uma.aliases?.some((alias) =>
+          alias.toLocaleLowerCase().includes(normalizedQuery),
+        ),
+      ) ||
       String(uma.id).includes(normalizedQuery)
     );
   });

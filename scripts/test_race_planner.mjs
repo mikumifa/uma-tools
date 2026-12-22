@@ -20,7 +20,29 @@ assert.equal(expectedRunsToLimit([0.04, 0.05, 0.01]), expectedRunsToLimit([0.01,
 assert.equal(dailyJewelRuns({ steps: [{ expectedDrops: 1 }], automaticRaces: [{ expectedDrops: 1 }] }), 10);
 assert.throws(() => expectedRunsToLimit([1.1]), RangeError);
 
+const catalog = JSON.parse(await readFile("umalator/data/race_planner_data.json", "utf8"));
 const { rankings } = JSON.parse(await readFile("umalator/data/race_planner_rankings.json", "utf8"));
+assert.ok(catalog.characters.length >= 135, `Expected JP roster, got ${catalog.characters.length}`);
+assert.equal(rankings.jewels.length, catalog.characters.length);
+assert.equal(rankings.fans.length, catalog.characters.length);
+const charById = new Map(catalog.characters.map((c) => [c.id, c]));
+assert.equal(charById.get(1001)?.name, "特别周");
+assert.equal(charById.get(1001)?.icon, "icons/chara/chr_icon_1001.png");
+assert.equal(charById.get(1094)?.name, "森林宝袋");
+assert.equal(charById.get(1133)?.name, "時代創世");
+assert.equal(charById.get(1133)?.icon, "icons/chara/chr_icon_1133.png");
+assert.equal(charById.get(1135)?.name, "黃金旅程");
+assert.equal(
+  charById.get(1135)?.icon,
+  "https://gametora.com/images/umamusume/characters/icons/chr_icon_1135.png",
+);
+assert.equal(charById.get(1136)?.name, "赤紅渴望");
+assert.equal(charById.get(1137)?.name, "神业");
+assert.equal(
+  charById.get(1137)?.icon,
+  "https://gametora.com/images/umamusume/characters/icons/chr_icon_1137.png",
+);
+assert.equal(charById.get(1143)?.name, "比萨胜驹");
 for (const [i, entry] of rankings.jewels.entries()) {
   assert.ok(Number.isFinite(entry.dailyRuns));
   if (i) assert.ok(entry.dailyRuns >= rankings.jewels[i - 1].dailyRuns);
@@ -61,9 +83,13 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.setDefaultTimeout(8000);
-  await page.route("**/*", (route) =>
-    route.request().url().startsWith(base) ? route.continue() : route.abort(),
-  );
+  const externalUrls = [];
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url.startsWith(base)) return route.continue();
+    externalUrls.push(url);
+    return route.abort();
+  });
   await page.addInitScript(() => {
     navigator.clipboard.writeText = async (value) => {
       window.copiedPlan = value;
@@ -76,10 +102,11 @@ try {
 
   await page.goto(base + "succession/");
   const tabs = await page.locator(".appNav button").allTextContents();
-  assert.equal(tabs[tabs.indexOf("种马设计") + 1], "赛程规划");
-  await click("赛程规划");
+  assert.equal(tabs[tabs.indexOf("种马设计") + 1], "石活赛程");
+  await click("石活赛程");
   await stats.first().waitFor();
   assert.equal(page.url(), base + "race-planner/");
+  assert.match(await page.locator(".raceBar h2").first().innerText(), /^石活赛程/);
   assert.equal(await stats.nth(4).textContent(), "平均 11.09 局");
   await page.locator(".raceDailyNote summary").click();
   assert.match(await page.locator(".raceDailyNote").innerText(), /1\.80 次掉落/);
@@ -95,6 +122,16 @@ try {
   await click("育成马娘");
   await page.getByLabel("搜索育成马娘").fill("no-match");
   await page.getByText("没有符合条件的马娘").waitFor();
+  await page.getByLabel("搜索育成马娘").fill("キセキ");
+  await click("选择神业");
+  assert.equal((await saved()).charaId, 1137);
+  await page.waitForFunction(() => !!document.querySelector(".raceSetup .successionPortrait.fallback"));
+  assert.ok(
+    externalUrls.includes(
+      "https://gametora.com/images/umamusume/characters/icons/chr_icon_1137.png",
+    ),
+  );
+  await click("育成马娘");
   await page.getByLabel("搜索育成马娘").fill("1002");
   await click("选择无声铃鹿");
   assert.equal((await saved()).charaId, 1002);

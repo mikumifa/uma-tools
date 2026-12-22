@@ -1,0 +1,67 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 5018003,
+      "order": 1,
+      "reward": {
+        "image": "intel/chara/chr_icon_1002_100201_02.png",
+        "name": "[无声无瑕]无声铃鹿",
+        "rewardType": 50,
+        "rewardValue": 100201,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第2期",
+        "rewardType": 41,
+        "rewardValue": 341,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    },
+    {
+      "id": 5018002,
+      "order": 2,
+      "reward": {
+        "image": "intel/chara/chr_icon_1003_100301_02.png",
+        "name": "[喜乐无边]东海帝王",
+        "rewardType": 50,
+        "rewardValue": 100301,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第2期",
+        "rewardType": 41,
+        "rewardValue": 341,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    },
+    {
+      "id": 5018001,
+      "order": 3,
+      "reward": {
+        "image": "intel/chara/chr_icon_1001_100101_02.png",
+        "name": "[特别追梦者]特别周",
+        "rewardType": 50,
+        "rewardValue": 100101,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第2期",
+        "rewardType": 41,
+        "rewardValue": 341,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    }
+  ]
+}

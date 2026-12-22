@@ -1,0 +1,46 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 8602,
+      "order": 4,
+      "reward": {
+        "image": null,
+        "name": "栄誉のメダリオン",
+        "rewardType": 188,
+        "rewardValue": 268,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00134.png",
+        "name": "社团积分",
+        "rewardType": 161,
+        "rewardValue": 134,
+        "amount": 2000
+      },
+      "limit": 4,
+      "totalRewardAmount": 4,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 8603,
+      "order": 5,
+      "reward": {
+        "image": null,
+        "name": "絆のロゼットリボン",
+        "rewardType": 11,
+        "rewardValue": 319,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00134.png",
+        "name": "社团积分",
+        "rewardType": 161,
+        "rewardValue": 134,
+        "amount": 400
+      },
+      "limit": 10,
+      "totalRewardAmount": 10,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

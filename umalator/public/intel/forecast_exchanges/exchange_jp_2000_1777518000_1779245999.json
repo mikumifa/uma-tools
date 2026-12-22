@@ -1,0 +1,130 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 2045,
+      "order": 1,
+      "reward": {
+        "image": "intel/piece/piece_icon_100701.png",
+        "name": "[赤色纷争]黄金船碎片",
+        "rewardType": 102,
+        "rewardValue": 100701,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 2000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2046,
+      "order": 2,
+      "reward": {
+        "image": "intel/piece/piece_icon_104901.png",
+        "name": "[死中求生]中山庆典碎片",
+        "rewardType": 102,
+        "rewardValue": 104901,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2047,
+      "order": 3,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/8/83/bbr6e8rebtspanl316qar1o0cndr8n1.png/200px-Chr_icon_1115_111501_01.png",
+        "name": "[總攬]黄金巨匠碎片",
+        "rewardType": 102,
+        "rewardValue": 111501,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2048,
+      "order": 4,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/3/31/f9w8jn4edx00c43oq87yl4r3m7tv51d.png/200px-Chr_icon_1119_111901_01.png",
+        "name": "[夢之所歸]夢之旅碎片",
+        "rewardType": 102,
+        "rewardValue": 111901,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2049,
+      "order": 5,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/d/d0/au27xqao2g9h8plkno7l16xfjhtsdo5.png/200px-Chr_icon_1127_112701_01.png",
+        "name": "[義心黑焰]超常駿驥碎片",
+        "rewardType": 102,
+        "rewardValue": 112701,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2050,
+      "order": 6,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/d/d2/9i256ilfxgb31wpqnxu4xxn6b9dylt9.png/200px-Chr_icon_1135_113501_01.png",
+        "name": "[Sunlit Outsider]黃金旅程碎片",
+        "rewardType": 102,
+        "rewardValue": 113501,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

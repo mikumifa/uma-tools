@@ -652,7 +652,7 @@ function AppNav({
           class={activePage === "race-planner" ? "selected" : ""}
           onClick={() => setActivePage("race-planner")}
         >
-          赛程规划
+          石活赛程
         </button>
         <button
           type="button"

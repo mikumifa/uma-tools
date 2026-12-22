@@ -12,10 +12,12 @@ This runs `vite` (Preact preset) to serve the app on port 8000 with rebuilds.
 - `npm run build`: Vite build to `dist/` (data lives in `umalator/data`).
 - `npm run preview`: Preview the production build locally.
 
-The race planner lives at `/race-planner/`, next to 种马设计. It calculates
-荣耀女神杯 schedules and stores preferences in the current browser. To refresh
-just the race data and both rankings, run these commands from the project root
-after installing the npm dependencies.
+石活赛程 lives at `/race-planner/`, next to 种马设计. It calculates
+荣耀女神杯 schedules using `jp-master.mdb` (with CN simplified names/races from
+`master.mdb`, GameTora `zh-tw` / Chinese fallbacks, and GameTora character icon
+fallbacks) and stores preferences in the current browser. To refresh just the
+race data and both rankings, run these commands from the project root after
+installing the npm dependencies.
 
 ```
 python scripts/generate_race_planner_data.py

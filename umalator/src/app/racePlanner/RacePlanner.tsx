@@ -23,9 +23,15 @@ import {
 } from "./racePlannerPreferences";
 import { exportCsv, extraRacePlan, scheduleRows, type Row } from "./scheduleRows";
 
+const GAMETORA_CHARA_ICON_BASE =
+  "https://gametora.com/images/umamusume/characters/icons/chr_icon_";
+
 const characters = PLANNER_CATALOG.characters.map((character) => ({
   ...character,
-  icon: succession.umas.find((uma) => uma.id === character.id)?.icon,
+  icon:
+    character.icon ||
+    succession.umas.find((uma) => uma.id === character.id)?.icon ||
+    `${GAMETORA_CHARA_ICON_BASE}${character.id}.png`,
 }));
 const byId = new Map(characters.map((character) => [character.id, character]));
 const objectives = ["fans", "jewels"] as const;
@@ -129,13 +135,24 @@ function Leaderboard({
   const [query, setQuery] = useState("");
   const { objective, fanBonus } = settings;
   const scale = (100 + fanBonus) / (100 + rankings.fanBonus);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
   const entries = rankings.rankings[objective]
     .map((entry, index) => ({ ...entry, rank: index + 1 }))
-    .filter(
-      (entry) => entry.name.includes(query.trim()) || String(entry.charaId).includes(query.trim()),
-    );
+    .filter((entry) => {
+      if (!normalizedQuery) return true;
+      const chara = byId.get(entry.charaId);
+      return (
+        entry.name.toLocaleLowerCase().includes(normalizedQuery) ||
+        Boolean(
+          chara?.aliases?.some((alias) =>
+            alias.toLocaleLowerCase().includes(normalizedQuery),
+          ),
+        ) ||
+        String(entry.charaId).includes(normalizedQuery)
+      );
+    });
   return (
-    <Dialog title="赛程排行榜" close={close}>
+    <Dialog title="石活赛程排行榜" close={close}>
       <div class="successionPickerToolbar">
         <label class="successionPickerSearch">
           <input
@@ -444,7 +461,7 @@ export default function RacePlanner() {
       <section class="successionPanel">
         <header class="raceBar">
           <h2>
-            赛程规划 <small>{calendar.scenario.name}</small>
+            石活赛程 <small>{calendar.scenario.name}</small>
           </h2>
           <div>
             <button onClick={() => setSettings(defaults)}>重置规划</button>

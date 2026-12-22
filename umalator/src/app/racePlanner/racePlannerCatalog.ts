@@ -44,6 +44,8 @@ export const PLANNER_CATALOG = data as unknown as {
   characters: Array<{
     id: number;
     name: string;
+    icon?: string | null;
+    aliases?: string[];
     aptitudes: Record<Ground | Distance | "nige" | "senko" | "sashi" | "oikomi", number>;
   }>;
   routes: GoalRoute[];

@@ -86,7 +86,7 @@
     },
     {
       "id": 8462,
-      "order": 304,
+      "order": 307,
       "reward": {
         "image": "intel/item/item_icon_00163.png",
         "name": "稀有启发专业书",
@@ -107,7 +107,7 @@
     },
     {
       "id": 8463,
-      "order": 305,
+      "order": 308,
       "reward": {
         "image": "intel/item/item_icon_00162.png",
         "name": "稀有启发书",
@@ -128,7 +128,7 @@
     },
     {
       "id": 8464,
-      "order": 306,
+      "order": 309,
       "reward": {
         "image": "intel/item/item_icon_00161.png",
         "name": "启发专业书",
@@ -149,7 +149,7 @@
     },
     {
       "id": 8465,
-      "order": 307,
+      "order": 310,
       "reward": {
         "image": "intel/item/item_icon_00160.png",
         "name": "启发书",
@@ -170,7 +170,7 @@
     },
     {
       "id": 8466,
-      "order": 308,
+      "order": 311,
       "reward": {
         "image": "intel/item/item_icon_00032.png",
         "name": "能量饮料30",
@@ -191,7 +191,7 @@
     },
     {
       "id": 8467,
-      "order": 309,
+      "order": 312,
       "reward": {
         "image": "intel/item/item_icon_00034.png",
         "name": "迷你胡萝卜果冻",
@@ -212,7 +212,7 @@
     },
     {
       "id": 8468,
-      "order": 310,
+      "order": 313,
       "reward": {
         "image": "intel/item/item_icon_00059.png",
         "name": "金币",

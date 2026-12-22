@@ -1,0 +1,46 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 2043,
+      "order": 1,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/0/08/js9oa2jznuebhrw5dj9p3a3h3l6xna0.png/200px-Chr_icon_1033_103302_01.png",
+        "name": "[Glacialis Vega]爱慕织姬碎片",
+        "rewardType": 102,
+        "rewardValue": 103302,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2044,
+      "order": 2,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/c/c1/5ohii95mub0uovfhzm9nvajb6n4u0to.png/200px-Chr_icon_1077_107702_01.png",
+        "name": "[Celestial Road]成田路碎片",
+        "rewardType": 102,
+        "rewardValue": 107702,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

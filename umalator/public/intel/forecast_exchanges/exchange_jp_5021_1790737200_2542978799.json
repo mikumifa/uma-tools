@@ -1,0 +1,109 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 5021005,
+      "order": 1,
+      "reward": {
+        "image": "intel/chara/chr_icon_1013_101301_02.png",
+        "name": "[优雅曲线]目白麦昆",
+        "rewardType": 50,
+        "rewardValue": 101301,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第4期",
+        "rewardType": 41,
+        "rewardValue": 355,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    },
+    {
+      "id": 5021004,
+      "order": 2,
+      "reward": {
+        "image": "intel/chara/chr_icon_1049_104901_02.png",
+        "name": "[死中求生]中山庆典",
+        "rewardType": 50,
+        "rewardValue": 104901,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第4期",
+        "rewardType": 41,
+        "rewardValue": 355,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    },
+    {
+      "id": 5021003,
+      "order": 3,
+      "reward": {
+        "image": "intel/chara/chr_icon_1002_100201_02.png",
+        "name": "[无声无瑕]无声铃鹿",
+        "rewardType": 50,
+        "rewardValue": 100201,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第4期",
+        "rewardType": 41,
+        "rewardValue": 355,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    },
+    {
+      "id": 5021002,
+      "order": 4,
+      "reward": {
+        "image": "intel/chara/chr_icon_1003_100301_02.png",
+        "name": "[喜乐无边]东海帝王",
+        "rewardType": 50,
+        "rewardValue": 100301,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第4期",
+        "rewardType": 41,
+        "rewardValue": 355,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    },
+    {
+      "id": 5021001,
+      "order": 5,
+      "reward": {
+        "image": "intel/chara/chr_icon_1001_100101_02.png",
+        "name": "[特别追梦者]特别周",
+        "rewardType": 50,
+        "rewardValue": 100101,
+        "amount": 1
+      },
+      "pay": {
+        "image": null,
+        "name": "覚醒Lv6/7追加ウマ娘引換券 第4期",
+        "rewardType": 41,
+        "rewardValue": 355,
+        "amount": 1
+      },
+      "limit": 0,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 60
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "exchangeDetails": [
     {
       "id": 8553,
-      "order": 312,
+      "order": 315,
       "reward": {
         "image": "intel/item/item_icon_00001.png",
         "name": "短距离跑鞋",
@@ -23,7 +23,7 @@
     },
     {
       "id": 8554,
-      "order": 313,
+      "order": 316,
       "reward": {
         "image": "intel/item/item_icon_00004.png",
         "name": "英里跑鞋",
@@ -44,7 +44,7 @@
     },
     {
       "id": 8555,
-      "order": 314,
+      "order": 317,
       "reward": {
         "image": "intel/item/item_icon_00007.png",
         "name": "中距离跑鞋",
@@ -65,7 +65,7 @@
     },
     {
       "id": 8556,
-      "order": 315,
+      "order": 318,
       "reward": {
         "image": "intel/item/item_icon_00010.png",
         "name": "长距离跑鞋",
@@ -86,7 +86,7 @@
     },
     {
       "id": 8557,
-      "order": 316,
+      "order": 319,
       "reward": {
         "image": "intel/item/item_icon_00013.png",
         "name": "泥地跑鞋",

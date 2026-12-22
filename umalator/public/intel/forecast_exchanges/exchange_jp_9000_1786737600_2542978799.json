@@ -1,0 +1,424 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 10254,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/2/20/6beg67ba0u0lkhwzuh4atyma1y635lz.png/200px-Chr_icon_1143_114301_01.png",
+        "name": "[Lueur Angélique]比萨胜驹碎片",
+        "rewardType": 102,
+        "rewardValue": 114301,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10255,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/a/a4/3jf95inklaf6g64ilbu9gjx333b9ww0.png/200px-Chr_icon_1130_113001_01.png",
+        "name": "[万折不撓の纏]幸運歐丁香碎片",
+        "rewardType": 102,
+        "rewardValue": 113001,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10256,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/3/34/i1k8i4kl7izm18senwz6larhq46xjnn.png/200px-Chr_icon_1112_111201_01.png",
+        "name": "[Daring Darling!]勇敢之心碎片",
+        "rewardType": 102,
+        "rewardValue": 111201,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10257,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/4/43/38yhksx8t2mojtlsbtbc1wpsxg9ejfm.png/200px-Chr_icon_1025_102503_01.png",
+        "name": "[幽玄薔薇]曼城茶座碎片",
+        "rewardType": 102,
+        "rewardValue": 102503,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10258,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/0/07/6or0ss9gk3sqwka9n5pejwz41eybdqh.png/200px-Chr_icon_1077_107703_01.png",
+        "name": "[万福龍湯伝・頂]成田路碎片",
+        "rewardType": 102,
+        "rewardValue": 107703,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10259,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/4/4c/55pezagzio676xcqke3zuaaq5jxouwy.png/200px-Chr_icon_1074_107403_01.png",
+        "name": "[海辺のエレガンスシフォン]目白光明碎片",
+        "rewardType": 102,
+        "rewardValue": 107403,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10260,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/3/32/bhpni03sln1giu8qp5rqi4jdsdfm5xk.png/200px-Chr_icon_1116_111602_01.png",
+        "name": "[La dama perfetta]贵妇人碎片",
+        "rewardType": 102,
+        "rewardValue": 111602,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10261,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/d/d1/low9q60on2ppn75xhl79fxyebicb5r4.png/200px-Chr_icon_1118_111801_01.png",
+        "name": "[Glacial Queen]愛慕律動碎片",
+        "rewardType": 102,
+        "rewardValue": 111801,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10262,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/1/12/952qgrpxljbnvmnzbv343cp9k93yvf4.png/200px-Chr_icon_1136_113601_01.png",
+        "name": "[Divine Raiment]赤紅渴望碎片",
+        "rewardType": 102,
+        "rewardValue": 113601,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10263,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/c/c2/e8bzqvrz1pvgt3wcnhmye3cy10kgl06.png/200px-Chr_icon_1022_102203_01.png",
+        "name": "[麺華煌彩伝・極]美妙姿势碎片",
+        "rewardType": 102,
+        "rewardValue": 102203,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10264,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/2/23/suoxx8pugcoeqe1mykxwfo5vryhc7mh.png/200px-Chr_icon_1113_111302_01.png",
+        "name": "[Snatchin' Hearts ♡]房一潘朵拉碎片",
+        "rewardType": 102,
+        "rewardValue": 111302,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10265,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/b/be/a94dim71yd36epn3dxzl25nhap8i2md.png/200px-Chr_icon_1145_114501_01.png",
+        "name": "[Monochrome GM]统治地位碎片",
+        "rewardType": 102,
+        "rewardValue": 114501,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10266,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/4/40/m148vhxzeiojftpl3ih7epn4iclbwbt.png/200px-Chr_icon_1129_112901_01.png",
+        "name": "[The Changer]杏目碎片",
+        "rewardType": 102,
+        "rewardValue": 112901,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10267,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/3/39/9lzlbioe6ay0j834znsifrr3mrqjk6u.png/200px-Chr_icon_1082_108202_01.png",
+        "name": "[水縹の一閃]北方飞翔碎片",
+        "rewardType": 102,
+        "rewardValue": 108202,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10268,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/0/04/81jst1o4jshhofj02gmr0ho47yuwv02.png/200px-Chr_icon_1041_104103_01.png",
+        "name": "[春雷の韋駄天]樱花进王碎片",
+        "rewardType": 102,
+        "rewardValue": 104103,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10269,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/b/b2/ev3u1abo18x36npwj0smjaowdsigwas.png/200px-Chr_icon_1094_109402_01.png",
+        "name": "[ヴァーミリオン・ヘッド]森林宝袋碎片",
+        "rewardType": 102,
+        "rewardValue": 109402,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10270,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/4/4c/gig4rsvdjy7qsh3kldy0zwar7qyduzt.png/200px-Chr_icon_1005_100503_01.png",
+        "name": "[ブランシュ・エトワール]富士奇石碎片",
+        "rewardType": 102,
+        "rewardValue": 100503,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10271,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/9/90/ltav1pv8fm3shst7gld7ljxtm11z17p.png/200px-Chr_icon_1134_113401_01.png",
+        "name": "[花宿しのクチュール]機伶金花碎片",
+        "rewardType": 102,
+        "rewardValue": 113401,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10272,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/0/05/gz8gfhg69uqfcthuze9nz9h3ngbu5v3.png/200px-Chr_icon_1020_102003_01.png",
+        "name": "[渚のきまぐれオランジュ]青云天空碎片",
+        "rewardType": 102,
+        "rewardValue": 102003,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10273,
+      "order": 0,
+      "reward": {
+        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/9/9e/kfqeqg88j9i3j386mtvwwesucbe9bbo.png/200px-Chr_icon_1132_113202_01.png",
+        "name": "[Love-Linked Aster]唯獨愛你碎片",
+        "rewardType": 102,
+        "rewardValue": 113202,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

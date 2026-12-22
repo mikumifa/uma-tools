@@ -68,7 +68,7 @@ export default defineConfig(({ mode }) => {
       legacyCnRedirect(),
       pageRouteHtml("intel", "赛马娘活动情报汇总"),
       pageRouteHtml("succession", "种马设计"),
-      pageRouteHtml("race-planner", "赛程规划"),
+      pageRouteHtml("race-planner", "石活赛程"),
       pageRouteHtml("forecast", "赛马娘日服前瞻"),
     ],
     define: {
