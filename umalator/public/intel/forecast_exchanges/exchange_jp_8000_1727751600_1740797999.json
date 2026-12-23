@@ -4,7 +4,7 @@
       "id": 8455,
       "order": 1,
       "reward": {
-        "image": null,
+        "image": "intel/item/item_icon_00218.png",
         "name": "3★新人出道招募第4期",
         "rewardType": 40,
         "rewardValue": 218,

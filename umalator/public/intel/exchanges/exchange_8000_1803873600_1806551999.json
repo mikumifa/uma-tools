@@ -1,0 +1,67 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 8044,
+      "order": 1,
+      "reward": {
+        "image": "intel/piece/piece_icon_102401.png",
+        "name": "[竞争☆领域]重炮碎片",
+        "rewardType": 102,
+        "rewardValue": 102401,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00134.png",
+        "name": "社团积分",
+        "rewardType": 161,
+        "rewardValue": 134,
+        "amount": 600
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 8045,
+      "order": 1,
+      "reward": {
+        "image": "intel/piece/piece_icon_102701.png",
+        "name": "[一往无前]目白莱恩碎片",
+        "rewardType": 102,
+        "rewardValue": 102701,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00134.png",
+        "name": "社团积分",
+        "rewardType": 161,
+        "rewardValue": 134,
+        "amount": 600
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 8046,
+      "order": 1,
+      "reward": {
+        "image": "intel/piece/piece_icon_101801.png",
+        "name": "[女帝之路]气槽碎片",
+        "rewardType": 102,
+        "rewardValue": 101801,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00134.png",
+        "name": "社团积分",
+        "rewardType": 161,
+        "rewardValue": 134,
+        "amount": 600
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

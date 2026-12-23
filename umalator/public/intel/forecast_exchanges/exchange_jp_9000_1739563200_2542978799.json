@@ -47,7 +47,7 @@
       "order": 0,
       "reward": {
         "image": "https://patchwiki.biligame.com/images/umamusume/thumb/7/7d/gkdxe2ntoq8imgriipz6xqnkqzkmf16.png/200px-Chr_icon_1121_112101_01.png",
-        "name": "[Chevalier fidèle]杜蘭達爾碎片",
+        "name": "[Chevalier fidèle]杜朗达尔碎片",
         "rewardType": 102,
         "rewardValue": 112101,
         "amount": 1
@@ -194,7 +194,7 @@
       "order": 0,
       "reward": {
         "image": "https://patchwiki.biligame.com/images/umamusume/thumb/e/e6/9831o3hy7w5ykhul407ksetktxfn92c.png/200px-Chr_icon_1079_107901_01.png",
-        "name": "[衣錦還鄉的瑞星]狂熱激昂碎片",
+        "name": "[衣錦還鄉的瑞星]狂热激昂碎片",
         "rewardType": 102,
         "rewardValue": 107901,
         "amount": 1
@@ -235,7 +235,7 @@
       "id": 10187,
       "order": 0,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/e/e7/eoiwfwqduvakap66kqr5vampejutuwq.png/200px-Chr_icon_1116_111601_01.png",
+        "image": "intel/piece/piece_icon_111601.png",
         "name": "[Regina dei fiori]贵妇人碎片",
         "rewardType": 102,
         "rewardValue": 111601,

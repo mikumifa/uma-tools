@@ -67,8 +67,8 @@
       "id": 2048,
       "order": 4,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/3/31/f9w8jn4edx00c43oq87yl4r3m7tv51d.png/200px-Chr_icon_1119_111901_01.png",
-        "name": "[夢之所歸]夢之旅碎片",
+        "image": "intel/piece/piece_icon_111901.png",
+        "name": "[梦途之依]梦之旅碎片",
         "rewardType": 102,
         "rewardValue": 111901,
         "amount": 5

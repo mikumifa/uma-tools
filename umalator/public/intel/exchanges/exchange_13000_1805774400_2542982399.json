@@ -1,0 +1,46 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 130001004,
+      "order": 1004,
+      "reward": {
+        "image": "intel/support/support_card_s_30078.png",
+        "name": "[萍水相逢即是福♪]待兼福来",
+        "rewardType": 51,
+        "rewardValue": 30078,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00211.png",
+        "name": "协助卡兑换券",
+        "rewardType": 179,
+        "rewardValue": 211,
+        "amount": 10
+      },
+      "limit": 5,
+      "totalRewardAmount": 5,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 130005004,
+      "order": 5004,
+      "reward": {
+        "image": "intel/support/support_card_s_30097.png",
+        "name": "[Dear Mr. C.B.]千明代表",
+        "rewardType": 51,
+        "rewardValue": 30097,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00211.png",
+        "name": "协助卡兑换券",
+        "rewardType": 179,
+        "rewardValue": 211,
+        "amount": 10
+      },
+      "limit": 5,
+      "totalRewardAmount": 5,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

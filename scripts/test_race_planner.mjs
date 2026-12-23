@@ -5,6 +5,15 @@ import { chromium } from "playwright-core";
 import { resolve } from "node:path";
 import { preview, runnerImport } from "vite";
 
+const { buildPlanningCalendar, PLANNER_CATALOG } = (
+  await runnerImport(resolve("umalator/src/app/racePlanner/racePlannerCatalog.ts"))
+).module;
+const chara = PLANNER_CATALOG.characters[0].id;
+const uaf = buildPlanningCalendar(chara, 7);
+assert.equal(uaf.scenario.id, 7);
+assert.equal(uaf.scenario.endTurn, 72);
+assert.deepEqual(uaf.fixedRaces, buildPlanningCalendar(chara, 1).fixedRaces);
+
 const { dailyJewelRuns, expectedRunsToLimit } = (
   await runnerImport(resolve("umalator/src/app/racePlanner/dailyJewelRuns.ts"))
 ).module;

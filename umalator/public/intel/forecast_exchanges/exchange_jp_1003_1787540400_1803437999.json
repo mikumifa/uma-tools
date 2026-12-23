@@ -25,7 +25,7 @@
       "id": 1003101,
       "order": 101,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/9/9d/13btkb976rxbih850vgfptuq721tfg0.png/200px-Chr_icon_1002_100201_01.png",
+        "image": "intel/piece/piece_icon_100201.png",
         "name": "[无声无瑕]无声铃鹿碎片",
         "rewardType": 102,
         "rewardValue": 100201,
@@ -46,7 +46,7 @@
       "id": 1003102,
       "order": 102,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/c/c5/j31sncm1p7k4fq4hvafnbk0k6gx3omg.png/200px-Chr_icon_1003_100301_01.png",
+        "image": "intel/piece/piece_icon_100301.png",
         "name": "[喜乐无边]东海帝王碎片",
         "rewardType": 102,
         "rewardValue": 100301,
@@ -130,7 +130,7 @@
       "id": 1003106,
       "order": 106,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/e/ea/6ych9zrm8w3gloe7fbnoerfgtgwfd9r.png/200px-Chr_icon_1013_101301_01.png",
+        "image": "intel/piece/piece_icon_101301.png",
         "name": "[优雅曲线]目白麦昆碎片",
         "rewardType": 102,
         "rewardValue": 101301,
@@ -172,7 +172,7 @@
       "id": 1003108,
       "order": 108,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/6/69/0pnn1xr57ihug69i8xpn2a8dcxw48qk.png/200px-Chr_icon_1017_101701_01.png",
+        "image": "intel/piece/piece_icon_101701.png",
         "name": "[皇帝]鲁道夫象征碎片",
         "rewardType": 102,
         "rewardValue": 101701,
@@ -193,7 +193,7 @@
       "id": 1003109,
       "order": 109,
       "reward": {
-        "image": "https://patchwiki.biligame.com/images/umamusume/thumb/8/89/c6heaf8m1rm5k1r0rsdaerf4r9vwjn6.png/200px-Chr_icon_1030_103001_01.png",
+        "image": "intel/piece/piece_icon_103001.png",
         "name": "[玫瑰之梦]米浴碎片",
         "rewardType": 102,
         "rewardValue": 103001,

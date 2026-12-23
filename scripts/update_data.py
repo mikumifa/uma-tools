@@ -696,6 +696,18 @@ def make_uma_info(
                     except Exception as e:
                         print(f"Warning copying {src} -> {dst}: {e}")
 
+    # ADB imports use the race dress ID, which can differ from the card ID.
+    public = FRONTEND_DATA_DIR.parent / "public"
+    for card_id, chara_id, dress_id in conn.execute(
+        """SELECT c.id, c.chara_id, r.race_dress_id FROM card_data c
+           JOIN card_rarity_data r ON r.card_id=c.id WHERE r.rarity=5"""
+    ):
+        portrait = f"icons/chara/chr_icon_{chara_id}.png"
+        outfit = f"icons/chara/trained_chr_icon_{chara_id}_{dress_id:06d}_02.png"
+        if (public / portrait).is_file():
+            icons[str(chara_id)] = portrait
+        if (public / outfit).is_file():
+            icons[str(card_id)] = outfit
     if meta_conn:
         meta_conn.close()
     conn.close()

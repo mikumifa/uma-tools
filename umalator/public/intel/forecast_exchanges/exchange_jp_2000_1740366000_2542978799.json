@@ -4,7 +4,7 @@
       "id": 2321,
       "order": 21,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30062.png",
+        "image": "intel/support/support_card_s_30062.png",
         "name": "[WINNING DREAM]无声铃鹿",
         "rewardType": 51,
         "rewardValue": 30062,
@@ -25,7 +25,7 @@
       "id": 2322,
       "order": 22,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30088.png",
+        "image": "intel/support/support_card_s_30088.png",
         "name": "[SPECIAL DREAMERS！！]里见光钻",
         "rewardType": 51,
         "rewardValue": 30088,
@@ -46,7 +46,7 @@
       "id": 2323,
       "order": 23,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30121.png",
+        "image": "intel/support/support_card_s_30121.png",
         "name": "[U & Me]美浦波旁",
         "rewardType": 51,
         "rewardValue": 30121,
@@ -130,8 +130,8 @@
       "id": 2327,
       "order": 27,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30216.png",
-        "name": "[致我學堂，滿懷愛意]迷人景致",
+        "image": "intel/support/support_card_s_30216.png",
+        "name": "[向我们的校园致以满满的爱]迷人景致",
         "rewardType": 51,
         "rewardValue": 30216,
         "amount": 1

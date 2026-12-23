@@ -527,8 +527,8 @@ def write_exchange_detail_file(exchange_key: int | str, details: list[dict]) -> 
 
 
 def item_data_time(value: str) -> int:
-    parsed = dt.datetime.strptime(value, "%Y/%m/%d %H:%M:%S")
-    return int(parsed.replace(tzinfo=SCHEDULE_TIMEZONE).timestamp())
+    # Older CN databases used slashes. 2.6.0 uses the usual schedule format.
+    return local_str_to_ts(value.replace("/", "-"))
 
 
 def build_beginner_trainer_voucher_schedules(cur: sqlite3.Cursor) -> list[dict]:

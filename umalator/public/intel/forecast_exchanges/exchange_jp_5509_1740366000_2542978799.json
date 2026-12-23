@@ -2734,7 +2734,7 @@
       "id": 5509131,
       "order": 131,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30193.png",
+        "image": "intel/support/support_card_s_30193.png",
         "name": "[Over the Ocean]高尚骏逸",
         "rewardType": 51,
         "rewardValue": 30193,
@@ -2755,8 +2755,8 @@
       "id": 5509132,
       "order": 132,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30195.png",
-        "name": "[展翅的白鳥]喜嘉奇迹",
+        "image": "intel/support/support_card_s_30195.png",
+        "name": "[白鸟的迎风展翅]喜嘉奇迹",
         "rewardType": 51,
         "rewardValue": 30195,
         "amount": 1
@@ -2776,8 +2776,8 @@
       "id": 5509133,
       "order": 133,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30196.png",
-        "name": "[吹散積雪的風]山人西风",
+        "image": "intel/support/support_card_s_30196.png",
+        "name": "[涤荡心灵的风]山人西风",
         "rewardType": 51,
         "rewardValue": 30196,
         "amount": 1
@@ -2797,7 +2797,7 @@
       "id": 5509134,
       "order": 134,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30198.png",
+        "image": "intel/support/support_card_s_30198.png",
         "name": "[致V.E.R.2285的你]新宇宙",
         "rewardType": 51,
         "rewardValue": 30198,
@@ -2818,8 +2818,8 @@
       "id": 5509135,
       "order": 135,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30199.png",
-        "name": "[努力的奇蹟！]菱奇宝",
+        "image": "intel/support/support_card_s_30199.png",
+        "name": "[创造奇迹！]菱奇宝",
         "rewardType": 51,
         "rewardValue": 30199,
         "amount": 1
@@ -2839,8 +2839,8 @@
       "id": 5509136,
       "order": 136,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30201.png",
-        "name": "[Take Them Down!]成田大进",
+        "image": "intel/support/support_card_s_30201.png",
+        "name": "[Take Them Down！]成田大进",
         "rewardType": 51,
         "rewardValue": 30201,
         "amount": 1
@@ -2860,8 +2860,8 @@
       "id": 5509137,
       "order": 137,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30202.png",
-        "name": "[明日騎乘]伏特加",
+        "image": "intel/support/support_card_s_30202.png",
+        "name": "[明日的骑手]伏特加",
         "rewardType": 51,
         "rewardValue": 30202,
         "amount": 1
@@ -2881,8 +2881,8 @@
       "id": 5509138,
       "order": 138,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30206.png",
-        "name": "[水仙百合之夢]维普露斯",
+        "image": "intel/support/support_card_s_30206.png",
+        "name": "[六出花之梦]维普露斯",
         "rewardType": 51,
         "rewardValue": 30206,
         "amount": 1
@@ -2902,8 +2902,8 @@
       "id": 5509139,
       "order": 139,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30204.png",
-        "name": "[於幸福的氣息中半夢半醒]青云天空",
+        "image": "intel/support/support_card_s_30204.png",
+        "name": "[在幸福的香气中小憩片刻]青云天空",
         "rewardType": 51,
         "rewardValue": 30204,
         "amount": 1
@@ -2923,8 +2923,8 @@
       "id": 5509140,
       "order": 140,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30207.png",
-        "name": "[謹製！特大夢想胡蘿蔔！]秋川理事长",
+        "image": "intel/support/support_card_s_30207.png",
+        "name": "[特制！超大梦想胡萝卜！]理事长",
         "rewardType": 51,
         "rewardValue": 30207,
         "amount": 1
@@ -2944,8 +2944,8 @@
       "id": 5509141,
       "order": 141,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30208.png",
-        "name": "[在晨曦下的草莓田]西野花",
+        "image": "intel/support/support_card_s_30208.png",
+        "name": "[朝霞下的草莓田里]西野花",
         "rewardType": 51,
         "rewardValue": 30208,
         "amount": 1
@@ -2965,8 +2965,8 @@
       "id": 5509142,
       "order": 142,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30209.png",
-        "name": "[舞台就此揭幕]緞通烈焰",
+        "image": "intel/support/support_card_s_30209.png",
+        "name": "[大幕就此拉开]烈焰快驹",
         "rewardType": 51,
         "rewardValue": 30209,
         "amount": 1
@@ -2986,8 +2986,8 @@
       "id": 5509143,
       "order": 143,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30210.png",
-        "name": "[波浪間自然的身影]醒目飞鹰",
+        "image": "intel/support/support_card_s_30210.png",
+        "name": "[波浪间的日常时光]醒目飞鹰",
         "rewardType": 51,
         "rewardValue": 30210,
         "amount": 1
@@ -3007,7 +3007,7 @@
       "id": 5509144,
       "order": 144,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30211.png",
+        "image": "intel/support/support_card_s_30211.png",
         "name": "[Lucky☆Summertime]小林历奇",
         "rewardType": 51,
         "rewardValue": 30211,
@@ -3028,8 +3028,8 @@
       "id": 5509145,
       "order": 145,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30214.png",
-        "name": "[歷史與美食完全網羅]美妙姿势",
+        "image": "intel/support/support_card_s_30214.png",
+        "name": "[历史与美食都不容错过]美妙姿势",
         "rewardType": 51,
         "rewardValue": 30214,
         "amount": 1
@@ -3049,8 +3049,8 @@
       "id": 5509146,
       "order": 146,
       "reward": {
-        "image": "https://gametora.com/images/umamusume/supports/support_card_s_30215.png",
-        "name": "[Devilish Whispers]愛如往昔",
+        "image": "intel/support/support_card_s_30215.png",
+        "name": "[Devilish Whispers]爱如往昔",
         "rewardType": 51,
         "rewardValue": 30215,
         "amount": 1
@@ -3113,7 +3113,7 @@
       "order": 149,
       "reward": {
         "image": "https://gametora.com/images/umamusume/supports/support_card_s_30222.png",
-        "name": "[KNOCK 'EM DOWN!]希望城市",
+        "name": "[KNOCK 'EM DOWN!]希望城",
         "rewardType": 51,
         "rewardValue": 30222,
         "amount": 1

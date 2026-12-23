@@ -1,0 +1,67 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 2030,
+      "order": 1,
+      "reward": {
+        "image": "intel/piece/piece_icon_101201.png",
+        "name": "[亚马逊青金石]菱亚马逊碎片",
+        "rewardType": 102,
+        "rewardValue": 101201,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2031,
+      "order": 2,
+      "reward": {
+        "image": "intel/piece/piece_icon_106901.png",
+        "name": "[举世无双·樱花耀夜]樱花千代王碎片",
+        "rewardType": 102,
+        "rewardValue": 106901,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 2032,
+      "order": 3,
+      "reward": {
+        "image": "intel/piece/piece_icon_110401.png",
+        "name": "[登龙之顶]葛城荣主碎片",
+        "rewardType": 102,
+        "rewardValue": 110401,
+        "amount": 5
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00098.png",
+        "name": "好友积分",
+        "rewardType": 103,
+        "rewardValue": 98,
+        "amount": 3000
+      },
+      "limit": 10,
+      "totalRewardAmount": 50,
+      "additionalPieceAmount": 0
+    }
+  ]
+}

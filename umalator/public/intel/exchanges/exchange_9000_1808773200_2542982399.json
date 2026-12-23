@@ -1,0 +1,424 @@
+{
+  "exchangeDetails": [
+    {
+      "id": 10156,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_110901.png",
+        "name": "[Dream Successor]莱茵力量碎片",
+        "rewardType": 102,
+        "rewardValue": 110901,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10157,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_106502.png",
+        "name": "[Joyful Jamboree！]大拓太阳神碎片",
+        "rewardType": 102,
+        "rewardValue": 106502,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10158,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_110201.png",
+        "name": "[大地之律]万籁争鸣碎片",
+        "rewardType": 102,
+        "rewardValue": 110201,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10159,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_107202.png",
+        "name": "[黑将Zen]八重无敌碎片",
+        "rewardType": 102,
+        "rewardValue": 107202,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10160,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_103203.png",
+        "name": "[Σ Experiment]爱丽速子碎片",
+        "rewardType": 102,
+        "rewardValue": 103203,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10161,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_108201.png",
+        "name": "[Looking Fly！]北方飞翔碎片",
+        "rewardType": 102,
+        "rewardValue": 108201,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10162,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_109401.png",
+        "name": "[王者的呐喊]森林宝袋碎片",
+        "rewardType": 102,
+        "rewardValue": 109401,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10163,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_103003.png",
+        "name": "[Yummy Dreamy Fairy]米浴碎片",
+        "rewardType": 102,
+        "rewardValue": 103003,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10164,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_103703.png",
+        "name": "[Reines Plätschern]荣进闪耀碎片",
+        "rewardType": 102,
+        "rewardValue": 103703,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10165,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_106301.png",
+        "name": "[Mantle of Steel]生野狄杜斯碎片",
+        "rewardType": 102,
+        "rewardValue": 106301,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 10000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10166,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_110801.png",
+        "name": "[Red in Black]鸣声雷动碎片",
+        "rewardType": 102,
+        "rewardValue": 110801,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10167,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_108001.png",
+        "name": "[ZOKU-ZOKU GIZMO]创升碎片",
+        "rewardType": 102,
+        "rewardValue": 108001,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10168,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_108502.png",
+        "name": "[Flowing Blue]第一红宝碎片",
+        "rewardType": 102,
+        "rewardValue": 108502,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10169,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_103503.png",
+        "name": "[Glorious Coat]胜利奖券碎片",
+        "rewardType": 102,
+        "rewardValue": 103503,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10170,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_104503.png",
+        "name": "[慈雨华影]超级溪流碎片",
+        "rewardType": 102,
+        "rewardValue": 104503,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10171,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_106103.png",
+        "name": "[Evergreen Identity]帝王光辉碎片",
+        "rewardType": 102,
+        "rewardValue": 106103,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10172,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_104402.png",
+        "name": "[魔法成真的符文]东商变革碎片",
+        "rewardType": 102,
+        "rewardValue": 104402,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10173,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_111901.png",
+        "name": "[梦途之依]梦之旅碎片",
+        "rewardType": 102,
+        "rewardValue": 111901,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10174,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_112001.png",
+        "name": "[至诚如一]浮岩光王碎片",
+        "rewardType": 102,
+        "rewardValue": 112001,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    },
+    {
+      "id": 10175,
+      "order": 0,
+      "reward": {
+        "image": "intel/piece/piece_icon_109902.png",
+        "name": "[淡海柔蓝的地方偶像]北幸樽前碎片",
+        "rewardType": 102,
+        "rewardValue": 109902,
+        "amount": 1
+      },
+      "pay": {
+        "image": "intel/item/item_icon_00059.png",
+        "name": "金币",
+        "rewardType": 91,
+        "rewardValue": 59,
+        "amount": 15000
+      },
+      "limit": 1,
+      "totalRewardAmount": 1,
+      "additionalPieceAmount": 0
+    }
+  ]
+}
