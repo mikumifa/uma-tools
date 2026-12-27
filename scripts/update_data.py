@@ -722,78 +722,69 @@ def make_uma_info(
     print(f"Wrote {out_umas} and {out_icons}")
 
 
-def make_succession_data(master_mdb, out_path):
-    """Export the character aptitudes and relation groups used by the planner."""
-    umas = load_optional_json(FRONTEND_DATA_DIR / "umas.json")
-    icons = load_optional_json(FRONTEND_DATA_DIR / "icon_paths.json")
-    conn = open_sqlite_ro(master_mdb)
+def make_succession_data(master_mdb, out_path, jp_master_mdb=None):
+    """Export character aptitudes (with differing outfit variants) and relation groups.
 
-    relation_points = {
-        str(int(relation_type)): int(relation_point)
-        for relation_type, relation_point in conn.execute(
-            "SELECT relation_type, relation_point FROM succession_relation"
+    Uses `jp-master.mdb` as primary when available so JP-only characters and
+    outfits are included, overlaying CN simplified names and local icons from
+    `master_mdb`.
+    """
+    from chara_variants import ALL_APTITUDE_KEYS, build_character_variants
+
+    cn_path = Path(master_mdb).resolve() if master_mdb and Path(master_mdb).exists() else None
+    default_jp = REPO_ROOT / "jp-master.mdb"
+    jp_candidate = Path(jp_master_mdb) if jp_master_mdb else default_jp
+    jp_path = jp_candidate.resolve() if jp_candidate.exists() else None
+    primary = jp_path or cn_path
+    if not primary:
+        raise FileNotFoundError("Neither jp-master.mdb nor master.mdb exists")
+
+    conn = sqlite3.connect(f"file:{primary}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    try:
+        relation_points = {
+            str(int(row["relation_type"])): int(row["relation_point"])
+            for row in conn.execute(
+                "SELECT relation_type, relation_point FROM succession_relation"
+            )
+        }
+        relation_types_by_chara = {}
+        for row in conn.execute(
+            "SELECT relation_type, chara_id FROM succession_relation_member"
+        ):
+            relation_types_by_chara.setdefault(int(row["chara_id"]), []).append(
+                int(row["relation_type"])
+            )
+        variants = build_character_variants(
+            conn,
+            cn_master=cn_path,
+            group_keys=ALL_APTITUDE_KEYS,
         )
+    finally:
+        conn.close()
+
+    base_name_by_chara = {
+        entry["charaId"]: entry["name"]
+        for entry in variants
+        if entry["id"] == entry["charaId"]
     }
-    relation_types_by_chara = {}
-    for relation_type, chara_id in conn.execute(
-        "SELECT relation_type, chara_id FROM succession_relation_member"
-    ):
-        relation_types_by_chara.setdefault(int(chara_id), []).append(
-            int(relation_type)
-        )
-
-    aptitude_columns = (
-        "proper_ground_turf",
-        "proper_ground_dirt",
-        "proper_distance_short",
-        "proper_distance_mile",
-        "proper_distance_middle",
-        "proper_distance_long",
-        "proper_running_style_nige",
-        "proper_running_style_senko",
-        "proper_running_style_sashi",
-        "proper_running_style_oikomi",
-    )
-    rows = conn.execute(
-        f"SELECT card_id, {', '.join(aptitude_columns)} "
-        "FROM card_rarity_data WHERE rarity = 5 ORDER BY card_id"
-    )
     characters = []
-    seen = set()
-    for row in rows:
-        card_id = int(row[0])
-        chara_id = card_id // 100
-        if chara_id in seen:
-            continue
-        seen.add(chara_id)
-        uma = umas.get(str(chara_id), {})
-        names = uma.get("name") or []
-        name = next((value for value in names if value), str(chara_id))
+    for entry in variants:
+        chara_id = entry["charaId"]
         characters.append(
             {
-                "id": chara_id,
-                "name": name,
-                "icon": icons.get(str(chara_id)),
-                "aptitudes": dict(zip(
-                    (
-                        "turf",
-                        "dirt",
-                        "short",
-                        "mile",
-                        "middle",
-                        "long",
-                        "nige",
-                        "senko",
-                        "sashi",
-                        "oikomi",
-                    ),
-                    (int(value or 0) for value in row[1:]),
-                )),
+                **entry,
                 "relationTypes": sorted(relation_types_by_chara.get(chara_id, [])),
             }
         )
-    conn.close()
-    characters.sort(key=lambda item: (item["name"], item["id"]))
+    characters.sort(
+        key=lambda item: (
+            base_name_by_chara.get(item["charaId"], item["name"]),
+            item["charaId"],
+            0 if item["id"] == item["charaId"] else 1,
+            item["id"],
+        )
+    )
     dump_json(
         {
             "relationPoints": relation_points,
@@ -801,7 +792,7 @@ def make_succession_data(master_mdb, out_path):
         },
         out_path,
     )
-    print(f"Wrote {out_path}")
+    print(f"Wrote {out_path} ({len(characters)} entries from {primary.name})")
 
 
 # ==== 主 CLI ==============================================================

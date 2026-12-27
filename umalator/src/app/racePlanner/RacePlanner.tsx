@@ -9,10 +9,14 @@ import {
   UmaPortrait,
   UmaSelect,
 } from "../SuccessionPlanner";
-import { PLANNER_CATALOG, planningDate } from "./racePlannerCatalog";
+import {
+  PLANNER_CATALOG,
+  planningDate,
+  type PlannerScenarioId,
+} from "./racePlannerCatalog";
 import { JEWEL_MODEL_VERSION } from "./raceJewelModel";
 import { REFERENCE_WIN_RATE_MODEL_VERSION } from "./raceWinRateModel";
-import { planRaces, type Objective } from "./plan";
+import { planBestScenario, type Objective } from "./plan";
 import { dailyJewelRuns, DAILY_DROP_LIMIT } from "./dailyJewelRuns";
 import type { RaceInheritanceDemand } from "./raceInheritanceRecommendation";
 import {
@@ -20,6 +24,7 @@ import {
   RACE_PLANNER_SETTINGS_VERSION,
   DEFAULT_PLANNER_FAN_BONUS,
   plannerFanBonus,
+  plannerScenarioId,
 } from "./racePlannerPreferences";
 import { exportCsv, extraRacePlan, scheduleRows, type Row } from "./scheduleRows";
 
@@ -31,21 +36,33 @@ const characters = PLANNER_CATALOG.characters.map((character) => ({
   icon:
     character.icon ||
     succession.umas.find((uma) => uma.id === character.id)?.icon ||
-    `${GAMETORA_CHARA_ICON_BASE}${character.id}.png`,
+    `${GAMETORA_CHARA_ICON_BASE}${character.charaId}.png`,
 }));
 const byId = new Map(characters.map((character) => [character.id, character]));
 const objectives = ["fans", "jewels"] as const;
+const SCENARIO_CONDITION_LABELS: Record<number, string> = {
+  5: "无（女神杯）",
+  4: "巅峰杯",
+};
 const rankingsCurrent =
+  rankings.schemaVersion === 4 &&
   rankings.masterSha256 === PLANNER_CATALOG.masterSha256 &&
   rankings.winRateModelVersion === REFERENCE_WIN_RATE_MODEL_VERSION &&
   rankings.jewelModelVersion === JEWEL_MODEL_VERSION;
 const aptitudes = ["turf", "dirt", "short", "mile", "middle", "long"] as const;
-type Settings = { charaId: number; routeId: number; objective: Objective; fanBonus: number };
+type Settings = {
+  charaId: number;
+  routeId: number;
+  objective: Objective;
+  fanBonus: number;
+  scenarioId: 0 | PlannerScenarioId;
+};
 const defaults: Settings = {
   charaId: 1001,
   routeId: 0,
   objective: "fans",
   fanBonus: DEFAULT_PLANNER_FAN_BONUS,
+  scenarioId: 0,
 };
 
 function loadSettings(): Settings {
@@ -57,6 +74,7 @@ function loadSettings(): Settings {
       routeId: Number(saved.routeId) || 0,
       objective: saved.objective === "jewels" ? "jewels" : "fans",
       fanBonus: Math.min(1000, plannerFanBonus(saved)),
+      scenarioId: plannerScenarioId(saved),
     };
   } catch {
     return defaults;
@@ -141,14 +159,18 @@ function Leaderboard({
     .filter((entry) => {
       if (!normalizedQuery) return true;
       const chara = byId.get(entry.charaId);
+      const conditionLabel = SCENARIO_CONDITION_LABELS[entry.scenarioId] || "";
       return (
         entry.name.toLocaleLowerCase().includes(normalizedQuery) ||
+        conditionLabel.toLocaleLowerCase().includes(normalizedQuery) ||
         Boolean(
           chara?.aliases?.some((alias) =>
             alias.toLocaleLowerCase().includes(normalizedQuery),
           ),
         ) ||
-        String(entry.charaId).includes(normalizedQuery)
+        String(entry.charaId).includes(normalizedQuery) ||
+        String(entry.baseCharaId).includes(normalizedQuery) ||
+        Boolean(chara?.cardId && String(chara.cardId).includes(normalizedQuery))
       );
     });
   return (
@@ -160,7 +182,7 @@ function Leaderboard({
             autoFocus
             value={query}
             aria-label="搜索排行榜马娘"
-            placeholder="输入马娘名称或 ID"
+            placeholder="输入马娘名称、换皮、剧本或 ID"
             onInput={(event) => setQuery(event.currentTarget.value)}
           />
         </label>
@@ -183,6 +205,7 @@ function Leaderboard({
             <tr>
               <th>排名</th>
               <th>马娘</th>
+              <th>剧本条件</th>
               <th aria-sort={objective === "jewels" ? "ascending" : undefined}>
                 刷满 {DAILY_DROP_LIMIT} 次平均局数{objective === "jewels" && " ↑"}
               </th>
@@ -195,46 +218,60 @@ function Leaderboard({
             </tr>
           </thead>
           <tbody>
-            {entries.map((entry) => (
-              <tr key={entry.charaId}>
-                <td class="racePlace">{entry.rank}</td>
-                <td>
-                  <strong class="raceName">
-                    <UmaPortrait uma={byId.get(entry.charaId)} />
-                    {entry.name}
-                  </strong>
-                </td>
-                <td data-label="每日刷满平均局数">
-                  {entry.dailyRuns.toFixed(objective === "jewels" ? 4 : 2)} 局
-                </td>
-                {objective === "jewels" && (
-                  <td data-label="单局期望掉钻">{entry.expectedDrops.toFixed(2)}</td>
-                )}
-                <td data-label="期望粉丝">{fans(entry.expectedFans * scale)}</td>
-                <td>
-                  <Factors demands={entry.demands as RaceInheritanceDemand[]} />
-                </td>
-                <td>
-                  <button
-                    aria-label={`使用${entry.name}的排名方案`}
-                    onClick={() => {
-                      patch({ charaId: entry.charaId, routeId: entry.routeId });
-                      close();
-                    }}
-                  >
-                    使用方案
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {entries.map((entry) => {
+              const conditionLabel = SCENARIO_CONDITION_LABELS[entry.scenarioId] || "剧本";
+              return (
+                <tr key={`${entry.charaId}-${entry.scenarioId}`}>
+                  <td class="racePlace">{entry.rank}</td>
+                  <td>
+                    <strong class="raceName">
+                      <UmaPortrait uma={byId.get(entry.charaId)} />
+                      <span>{entry.name}</span>
+                    </strong>
+                  </td>
+                  <td data-label="剧本条件">
+                    <span class={`raceScenarioBadge scenario-${entry.scenarioId}`}>
+                      {conditionLabel}
+                    </span>
+                  </td>
+                  <td data-label="每日刷满平均局数">
+                    {entry.dailyRuns.toFixed(objective === "jewels" ? 4 : 2)} 局
+                  </td>
+                  {objective === "jewels" && (
+                    <td data-label="单局期望掉钻">{entry.expectedDrops.toFixed(2)}</td>
+                  )}
+                  <td data-label="期望粉丝">{fans(entry.expectedFans * scale)}</td>
+                  <td>
+                    <Factors demands={entry.demands as RaceInheritanceDemand[]} />
+                  </td>
+                  <td>
+                    <button
+                      aria-label={`使用${entry.name}（${conditionLabel}）的排名方案`}
+                      onClick={() => {
+                        patch({
+                          charaId: entry.charaId,
+                          routeId: entry.routeId,
+                          scenarioId: entry.scenarioId as PlannerScenarioId,
+                        });
+                        close();
+                      }}
+                    >
+                      使用方案
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         {!entries.length && <p class="successionPickerEmpty">没有符合条件的马娘</p>}
       </div>
       <footer class="successionPickerFooter">
+        含常规（女神杯）与巅峰杯 ·{" "}
         {objective === "jewels"
           ? `按刷满 ${DAILY_DROP_LIMIT} 次的平均局数从少到多排序`
-          : `荣耀女神杯 · 粉丝加成 ${fanBonus}% · 已含 1.10 修正`} · {entries.length} 位
+          : `粉丝加成 ${fanBonus}% · 已含 1.10 修正`}{" "}
+        · {entries.length} 条
       </footer>
     </Dialog>
   );
@@ -266,8 +303,8 @@ function RaceList({ rows }: { rows: Row[] }) {
             .map((row) => (
               <tr key={row.turn + row.name}>
                 <td>
-                  {planningDate(row.turn)}
-                  {row.automatic && <small>回合结束后</small>}
+                  {row.isFinal ? "决赛" : planningDate(row.turn)}
+                  {row.automatic && !row.isFinal && <small>回合结束后</small>}
                 </td>
                 <td>
                   <strong>{row.name}</strong>
@@ -297,78 +334,107 @@ function RaceList({ rows }: { rows: Row[] }) {
 }
 
 function Calendar({ rows }: { rows: Row[] }) {
-  const [turn, setTurn] = useState<number>();
+  const [selectedTurn, setSelectedTurn] = useState<number>();
   const byTurn = new Map(rows.filter((row) => !row.automatic).map((row) => [row.turn, row]));
-  const selected = rows.filter((row) => row.turn === turn);
+  const scenarioRows = rows.filter((row) => row.automatic);
+  const selected = rows.filter((row) => row.turn === selectedTurn);
+  const dialogTitle =
+    selectedTurn === undefined
+      ? ""
+      : selectedTurn > 72
+        ? "决赛 · 剧本赛"
+        : planningDate(selectedTurn);
   return (
-    <div class="raceYears" aria-label="最优赛程日历">
-      {["初级年", "经典年", "高级年"].map((year, index) => (
-        <section key={year}>
-          <header>
-            <strong>{year}</strong>
-            <span>上半月</span>
-            <span>下半月</span>
-          </header>
-          {Array.from({ length: 12 }, (_, month) => (
-            <div key={month} class={index * 24 + month * 2 + 2 < rows[0].turn ? "beforeDebut" : ""}>
-              <b>{month + 1}月</b>
-              {[1, 2].map((half) => {
-                const date = index * 24 + month * 2 + half;
-                const row = byTurn.get(date);
-                if (!row)
+    <Fragment>
+      <div class="raceYears" aria-label="最优赛程日历">
+        {["初级年", "经典年", "高级年"].map((year, index) => (
+          <section key={year}>
+            <header>
+              <strong>{year}</strong>
+              <span>上半月</span>
+              <span>下半月</span>
+            </header>
+            {Array.from({ length: 12 }, (_, month) => (
+              <div key={month} class={index * 24 + month * 2 + 2 < rows[0].turn ? "beforeDebut" : ""}>
+                <b>{month + 1}月</b>
+                {[1, 2].map((half) => {
+                  const date = index * 24 + month * 2 + half;
+                  const row = byTurn.get(date);
+                  if (!row)
+                    return (
+                      <span class="raceOutside" key={half}>
+                        —
+                      </span>
+                    );
                   return (
-                    <span class="raceOutside" key={half}>
-                      —
-                    </span>
+                    <button
+                      key={half}
+                      class={row.fixed ? "goal" : row.race ? "race" : "training"}
+                      aria-label={
+                        planningDate(date) + "，" + (row.fixed ? "生涯目标，" : "") + row.name
+                      }
+                      onClick={() => setSelectedTurn(date)}
+                    >
+                      <strong>{row.name}</strong>
+                      {row.race && <small>{raceInfo(row)}</small>}
+                    </button>
                   );
-                return (
-                  <button
-                    key={half}
-                    class={row.fixed ? "goal" : row.race ? "race" : "training"}
-                    aria-label={
-                      planningDate(date) + "，" + (row.fixed ? "生涯目标，" : "") + row.name
-                    }
-                    onClick={() => setTurn(date)}
-                  >
-                    <strong>{row.name}</strong>
-                    {row.race && <small>{raceInfo(row)}</small>}
-                  </button>
-                );
-              })}
+                })}
+              </div>
+            ))}
+          </section>
+        ))}
+        {selectedTurn !== undefined && (
+          <Dialog title={dialogTitle} close={() => setSelectedTurn(undefined)}>
+            <div class="raceDetails">
+              {selected.map((row) => (
+                <section key={row.turn + row.name}>
+                  <small>
+                    {row.automatic
+                      ? row.isFinal
+                        ? "决赛 · 剧本赛"
+                        : "回合结束后 · 剧本赛"
+                      : row.fixed
+                        ? "生涯目标"
+                        : `第 ${row.turn} 回合`}
+                  </small>
+                  <h3>{row.name}</h3>
+                  {(row.race || row.automatic) && (
+                    <Fragment>
+                      <p>
+                        {raceInfo(row)} · 胜率 {(row.winProbability * 100).toFixed(1)}%
+                        {row.streak > 0 && ` · 连续出赛 ${row.streak} 场`}
+                      </p>
+                      <p>
+                        期望粉丝 {fans(row.expectedFans)} · 期望掉落 {row.expectedDrops.toFixed(3)} 次
+                      </p>
+                    </Fragment>
+                  )}
+                </section>
+              ))}
             </div>
-          ))}
-        </section>
-      ))}
-      {turn && (
-        <Dialog title={planningDate(turn)} close={() => setTurn(undefined)}>
-          <div class="raceDetails">
-            {selected.map((row) => (
-              <section key={row.name}>
-                <small>
-                  {row.automatic
-                    ? "回合结束后 · 剧本赛"
-                    : row.fixed
-                      ? "生涯目标"
-                      : `第 ${row.turn} 回合`}
-                </small>
-                <h3>{row.name}</h3>
-                {(row.race || row.automatic) && (
-                  <Fragment>
-                    <p>
-                      {raceInfo(row)} · 胜率 {(row.winProbability * 100).toFixed(1)}%
-                      {row.streak > 0 && ` · 连续出赛 ${row.streak} 场`}
-                    </p>
-                    <p>
-                      期望粉丝 {fans(row.expectedFans)} · 期望掉落 {row.expectedDrops.toFixed(3)} 次
-                    </p>
-                  </Fragment>
-                )}
-              </section>
+          </Dialog>
+        )}
+      </div>
+      {scenarioRows.length > 0 && (
+        <div class="raceScenarioStrip" aria-label="剧本赛程">
+          <strong>剧本赛（{scenarioRows.length} 场）</strong>
+          <div>
+            {scenarioRows.map((row) => (
+              <button
+                key={row.turn + row.name}
+                type="button"
+                class="raceScenarioChip"
+                onClick={() => setSelectedTurn(row.turn)}
+              >
+                <small>{row.isFinal ? "决赛" : `${planningDate(row.turn)} 结束后`}</small>
+                <strong>{row.name}</strong>
+              </button>
             ))}
           </div>
-        </Dialog>
+        </div>
       )}
-    </div>
+    </Fragment>
   );
 }
 
@@ -422,26 +488,33 @@ export default function RacePlanner() {
     }
   }, [settings]);
 
-  const { charaId, routeId, objective, fanBonus } = settings;
+  const { charaId, routeId, objective, fanBonus, scenarioId } = settings;
   const character = byId.get(charaId) || characters[0];
   const {
+    scenarioId: activeScenarioId,
     calendar,
     demands,
     aptitudes: planned,
     schedule,
     error,
   } = useMemo(() => {
-    const ranked = rankings.rankings[objective].find((entry) => entry.charaId === character.id);
-    const route =
+    const baseRoute =
       routeId ||
-      PLANNER_CATALOG.routes.find((item) => item.charaId === character.id && item.scenarioId === 0)
-        ?.id;
-    const preset =
-      rankingsCurrent && ranked && ranked.routeId === route
-        ? (ranked.demands as RaceInheritanceDemand[])
-        : undefined;
-    return planRaces(character, routeId, objective, fanBonus, preset);
-  }, [character, routeId, objective, fanBonus]);
+      PLANNER_CATALOG.routes.find(
+        (item) => item.charaId === character.charaId && item.scenarioId === 0,
+      )?.id;
+    const presets: Partial<Record<PlannerScenarioId, RaceInheritanceDemand[]>> = {};
+    if (rankingsCurrent) {
+      for (const entry of rankings.rankings[objective]) {
+        if (entry.charaId !== character.id) continue;
+        const sid = entry.scenarioId as PlannerScenarioId;
+        if (sid === 4 || entry.routeId === baseRoute) {
+          presets[sid] = entry.demands as RaceInheritanceDemand[];
+        }
+      }
+    }
+    return planBestScenario(character, routeId, objective, fanBonus, scenarioId, presets);
+  }, [character, routeId, objective, fanBonus, scenarioId]);
   const rows = useMemo(() => scheduleRows(schedule), [schedule]);
   const dailyRuns = useMemo(() => dailyJewelRuns(schedule), [schedule]);
   const warnings = schedule.steps.filter(
@@ -482,7 +555,7 @@ export default function RacePlanner() {
             allowClear={false}
             value={character.id}
             onChange={(id) => {
-              if (id !== character.id) patch({ charaId: id, routeId: 0 });
+              if (id !== character.id) patch({ charaId: id, routeId: 0, scenarioId: 0 });
             }}
           />
           <div>
@@ -503,7 +576,7 @@ export default function RacePlanner() {
                 </div>
               </div>
               <FanBonus value={fanBonus} change={(value) => patch({ fanBonus: value })} />
-              {calendar.routes.length > 1 && (
+              {calendar.scenario.characterGoals && calendar.routes.length > 1 && (
                 <label>
                   生涯目标路线
                   <select
@@ -550,7 +623,14 @@ export default function RacePlanner() {
       ) : (
         <section class="successionPanel">
           <header class="raceBar">
-            <h2>{objective === "fans" ? "期望粉丝最优赛程" : "期望掉钻最优赛程"}</h2>
+            <h2>
+              {objective === "fans" ? "期望粉丝最优赛程" : "期望掉钻最优赛程"}{" "}
+              <small>
+                <span class={`raceScenarioBadge scenario-${activeScenarioId}`}>
+                  {SCENARIO_CONDITION_LABELS[activeScenarioId]}
+                </span>
+              </small>
+            </h2>
             <div>
               <button onClick={copyPlan}>复制参赛计划</button>
               <button onClick={() => exportCsv(rows, character.name, calendar.scenario.name)}>
@@ -565,7 +645,10 @@ export default function RacePlanner() {
               ["参赛次数", schedule.raceCount + schedule.automaticRaces.length],
               ["单局期望掉落", schedule.expectedDrops.toFixed(2)],
               ["训练回合", schedule.steps.length - schedule.raceCount],
-              [`每日刷满 ${DAILY_DROP_LIMIT} 次`, Number.isFinite(dailyRuns) ? `平均 ${dailyRuns.toFixed(2)} 局` : "无法刷满"],
+              [
+                `每日刷满 ${DAILY_DROP_LIMIT} 次`,
+                Number.isFinite(dailyRuns) ? `平均 ${dailyRuns.toFixed(2)} 局` : "无法刷满",
+              ],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -577,7 +660,8 @@ export default function RacePlanner() {
             <summary>每日平均局数怎么算？</summary>
             按各场比赛独立掉落计算单局掉落次数的分布。每天重复这套赛程，达到 {DAILY_DROP_LIMIT} 次就停，
             最后一局计一整局。把每个局数乘以恰好在该局首次刷满的概率，再相加得到平均局数。
-            {Number.isFinite(dailyRuns) && `按天刷满后，平均每局计入 ${(DAILY_DROP_LIMIT / dailyRuns).toFixed(2)} 次掉落。`}
+            {Number.isFinite(dailyRuns) &&
+              `按天刷满后，平均每局计入 ${(DAILY_DROP_LIMIT / dailyRuns).toFixed(2)} 次掉落。`}
           </details>
           {warnings.length > 0 && (
             <p class="raceWarning">
@@ -609,7 +693,7 @@ export default function RacePlanner() {
                   <span>训练</span>
                 </Fragment>
               )}
-              <small>含剧本赛 {schedule.automaticRaces.length} 场，决赛仅计入汇总</small>
+              <small>含剧本赛 {schedule.automaticRaces.length} 场</small>
             </div>
           </div>
           {list ? <RaceList rows={rows} /> : <Calendar rows={rows} />}

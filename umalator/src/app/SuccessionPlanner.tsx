@@ -37,6 +37,8 @@ type LineageSlot =
 
 type SuccessionUma = {
   id: number;
+  charaId?: number;
+  cardId?: number;
   name: string;
   icon?: string | null;
   aliases?: string[];
@@ -198,12 +200,29 @@ type BranchFactorStrategy = {
 };
 
 const data = successionData as SuccessionData;
-const RELATION_TYPE_SETS = new Map<number, Set<number>>(
-  data.umas.map((uma) => [uma.id, new Set(uma.relationTypes)]),
+const UMA_CHARA_ID_MAP = new Map<number, number>(
+  data.umas.map((uma) => [uma.id, uma.charaId ?? uma.id]),
 );
-const RELATION_TYPE_ARRAYS = new Map<number, number[]>(
-  data.umas.map((uma) => [uma.id, uma.relationTypes]),
-);
+export function umaCharaId(id: number): number {
+  if (!id) return 0;
+  return (
+    UMA_CHARA_ID_MAP.get(id) ?? (id >= 100000 ? Math.floor(id / 100) : id)
+  );
+}
+export function sameCharacter(firstId: number, secondId: number): boolean {
+  return Boolean(
+    firstId && secondId && umaCharaId(firstId) === umaCharaId(secondId),
+  );
+}
+const RELATION_TYPE_SETS = new Map<number, Set<number>>();
+const RELATION_TYPE_ARRAYS = new Map<number, number[]>();
+data.umas.forEach((uma) => {
+  const charaId = uma.charaId ?? uma.id;
+  if (!RELATION_TYPE_ARRAYS.has(charaId)) {
+    RELATION_TYPE_ARRAYS.set(charaId, uma.relationTypes);
+    RELATION_TYPE_SETS.set(charaId, new Set(uma.relationTypes));
+  }
+});
 const RELATION_POINTS_MAP = new Map<number, number>(
   Object.entries(data.relationPoints).map(([key, value]) => [
     Number(key),
@@ -240,12 +259,12 @@ function cachedCommonG1Count(first: Route, second: Route): number {
   return count;
 }
 
-function cachedRelationScore(...ids: number[]): number {
+export function cachedRelationScore(...ids: number[]): number {
   const len = ids.length;
   if (!len) return 0;
   if (len === 2) {
-    let a = ids[0];
-    let b = ids[1];
+    let a = umaCharaId(ids[0]);
+    let b = umaCharaId(ids[1]);
     if (!a || !b || a === b) return 0;
     if (a > b) {
       const tmp = a;
@@ -269,9 +288,9 @@ function cachedRelationScore(...ids: number[]): number {
     return total;
   }
   if (len === 3) {
-    let a = ids[0];
-    let b = ids[1];
-    let c = ids[2];
+    let a = umaCharaId(ids[0]);
+    let b = umaCharaId(ids[1]);
+    let c = umaCharaId(ids[2]);
     if (!a || !b || !c || a === b || a === c || b === c) return 0;
     if (a > b) {
       const tmp = a;
@@ -307,8 +326,11 @@ function cachedRelationScore(...ids: number[]): number {
     RELATION_SCORE_CACHE.set(key, total);
     return total;
   }
-  if (ids.some((value) => !value) || new Set(ids).size !== len) return 0;
-  const sorted = [...ids].sort((left, right) => left - right);
+  const charaIds = ids.map(umaCharaId);
+  if (charaIds.some((value) => !value) || new Set(charaIds).size !== len) {
+    return 0;
+  }
+  const sorted = charaIds.sort((left, right) => left - right);
   const key = sorted.join(":");
   const cached = RELATION_SCORE_CACHE.get(key);
   if (cached !== undefined) return cached;
@@ -723,7 +745,10 @@ function loadStoredSuccessionSettings(): StoredSuccessionSettings {
       const firstParent = parseTrainedMember(storedSetting?.parents?.[0]);
       const secondParent = parseTrainedMember(storedSetting?.parents?.[1]);
       if (!self || !firstParent || !secondParent) return;
-      if (new Set([self.umaId, firstParent.umaId, secondParent.umaId]).size < 3) {
+      if (
+        new Set([self.umaId, firstParent.umaId, secondParent.umaId].map(umaCharaId))
+          .size < 3
+      ) {
         return;
       }
       trainedUmaSettings[slot] = {
@@ -1541,6 +1566,7 @@ export function UmaPortrait({
       src={src}
       alt=""
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}
     />
   ) : (
@@ -1689,7 +1715,9 @@ export function UmaSelect({
           alias.toLocaleLowerCase().includes(normalizedQuery),
         ),
       ) ||
-      String(uma.id).includes(normalizedQuery)
+      String(uma.id).includes(normalizedQuery) ||
+      Boolean(uma.charaId && String(uma.charaId).includes(normalizedQuery)) ||
+      Boolean(uma.cardId && String(uma.cardId).includes(normalizedQuery))
     );
   });
 
@@ -1830,7 +1858,11 @@ export function UmaSelect({
               {options.length ? (
                 options.map((uma) => {
                   const selected = uma.id === value;
-                  const occupied = !selected && exclude.includes(uma.id);
+                  const occupied =
+                    !selected &&
+                    exclude.some((excludedId) =>
+                      sameCharacter(excludedId, uma.id),
+                    );
                   return (
                     <button
                       type="button"
@@ -2418,7 +2450,8 @@ function TrainedUmaSettingModal({
   );
   const members = [setting.self, ...setting.parents];
   const memberIds = members.map((member) => member.umaId).filter(Boolean);
-  const complete = memberIds.length === 3 && new Set(memberIds).size === 3;
+  const complete =
+    memberIds.length === 3 && new Set(memberIds.map(umaCharaId)).size === 3;
   const updateMember = (index: number, member: TrainedLineageMember) => {
     if (index === 0) {
       setSetting((current) => ({ ...current, self: member }));
@@ -2433,9 +2466,11 @@ function TrainedUmaSettingModal({
   };
   const parentCodes = [`${SLOT_CODES[slot]}A`, `${SLOT_CODES[slot]}B`];
   const renderMemberEditor = (member: TrainedLineageMember, index: number) => {
-    const allowedCurrentIds = new Set(memberIds);
+    const allowedCurrentCharaIds = new Set(memberIds.map(umaCharaId));
     const memberExclude = [
-      ...(index === 0 ? exclude.filter((id) => !allowedCurrentIds.has(id)) : []),
+      ...(index === 0
+        ? exclude.filter((id) => !allowedCurrentCharaIds.has(umaCharaId(id)))
+        : []),
       ...members
         .filter((_, memberIndex) => memberIndex !== index)
         .map((item) => item.umaId)
@@ -3141,7 +3176,14 @@ function UmaExclusionList({
     (uma) =>
       !normalizedQuery ||
       uma.name.toLocaleLowerCase().includes(normalizedQuery) ||
-      String(uma.id).includes(normalizedQuery),
+      Boolean(
+        uma.aliases?.some((alias) =>
+          alias.toLocaleLowerCase().includes(normalizedQuery),
+        ),
+      ) ||
+      String(uma.id).includes(normalizedQuery) ||
+      Boolean(uma.charaId && String(uma.charaId).includes(normalizedQuery)) ||
+      Boolean(uma.cardId && String(uma.cardId).includes(normalizedQuery)),
   );
 
   useEffect(() => {
@@ -4493,7 +4535,7 @@ export function SuccessionPlanner() {
   ) => {
     const base = relationScore(firstId, secondId);
     const g1Count =
-      firstId && secondId && firstId !== secondId
+      firstId && secondId && !sameCharacter(firstId, secondId)
         ? commonG1Count(
             routeSettingForSlot(firstSlot, firstId).route,
             routeSettingForSlot(secondSlot, secondId).route,
@@ -4816,7 +4858,7 @@ export function SuccessionPlanner() {
         .filter((candidate) => {
           if (
             (slot === "father" || slot === "mother") &&
-            candidate.id === targetId
+            sameCharacter(candidate.id, targetId)
           ) {
             return false;
           }
@@ -4876,6 +4918,9 @@ export function SuccessionPlanner() {
           values.findIndex((candidate) => candidate?.id === uma?.id) === index,
       );
     const fixedGrandparentIds = new Set(fixedGrandparents.map((uma) => uma.id));
+    const fixedGrandparentCharaIds = new Set(
+      fixedGrandparents.map((uma) => umaCharaId(uma.id)),
+    );
     const candidateLists: [SuccessionUma[], SuccessionUma[], SuccessionUma[]] =
       [
         fixedParent ? [fixedParent] : buildCandidateList(parent),
@@ -4928,11 +4973,16 @@ export function SuccessionPlanner() {
         }),
       );
       return candidates.filter((candidate) => {
-        if (fixedGrandparentIds.has(candidate.id)) return false;
+        const candidateCharaId = umaCharaId(candidate.id);
+        if (fixedGrandparentCharaIds.has(candidateCharaId)) return false;
         const candidateMetrics = metrics.get(candidate.id)!;
-        return !candidates.some((other) => {
-          if (other.id === candidate.id || fixedGrandparentIds.has(other.id)) {
-            return false;
+        const dominatorCharaIds = new Set<number>();
+        for (const other of candidates) {
+          if (
+            other.id === candidate.id ||
+            fixedGrandparentCharaIds.has(umaCharaId(other.id))
+          ) {
+            continue;
           }
           const otherMetrics = metrics.get(other.id)!;
           const aptitudeNoWorse = relevantTypes.every(
@@ -4969,15 +5019,28 @@ export function SuccessionPlanner() {
                 candidateMetrics.coParentCompatibility
               : otherMetrics.relationTypes.size >
                 candidateMetrics.relationTypes.size);
-          return (
+          if (
             aptitudeNoWorse &&
             demandNoWorse &&
             targetRelationsCover &&
             coParentRelationsNoWorse &&
             compatibilityNoWorse &&
             strictlyBetter
-          );
-        });
+          ) {
+            const otherCharaId = umaCharaId(other.id);
+            if (
+              otherCharaId === candidateCharaId ||
+              (fixedCoParentId && !sameCharacter(other.id, fixedCoParentId))
+            ) {
+              return false;
+            }
+            dominatorCharaIds.add(otherCharaId);
+            if (dominatorCharaIds.size >= 2) {
+              return false;
+            }
+          }
+        }
+        return true;
       });
     };
     candidateLists[0] = pruneDominatedParents(candidateLists[0]);
@@ -4997,8 +5060,11 @@ export function SuccessionPlanner() {
           ...(assignment.unconstrained ? [] : [assignment.type]),
         ]),
       ];
+      const eligible = candidates.filter(
+        (candidate) => !sameCharacter(candidate.id, parentUma.id),
+      );
       const metrics = new Map(
-        candidates.map((candidate) => [
+        eligible.map((candidate) => [
           candidate.id,
           {
             compatibility: relationScore(targetId, parentUma.id, candidate.id),
@@ -5010,14 +5076,22 @@ export function SuccessionPlanner() {
           },
         ]),
       );
-      return candidates.filter((candidate) => {
+      return eligible.filter((candidate) => {
         if (fixedGrandparentIds.has(candidate.id)) {
           return true;
         }
+        const candidateCharaId = umaCharaId(candidate.id);
+        if (fixedGrandparentCharaIds.has(candidateCharaId)) {
+          return false;
+        }
         const candidateMetrics = metrics.get(candidate.id)!;
-        return !candidates.some((other) => {
-          if (other.id === candidate.id || fixedGrandparentIds.has(other.id)) {
-            return false;
+        const dominatorCharaIds = new Set<number>();
+        for (const other of eligible) {
+          if (
+            other.id === candidate.id ||
+            fixedGrandparentCharaIds.has(umaCharaId(other.id))
+          ) {
+            continue;
           }
           const otherMetrics = metrics.get(other.id)!;
           const aptitudeNoWorse = relevantTypes.every(
@@ -5040,13 +5114,23 @@ export function SuccessionPlanner() {
                 (candidateMetrics.demand[type] || 0),
             ) ||
             otherMetrics.compatibility > candidateMetrics.compatibility;
-          return (
+          if (
             aptitudeNoWorse &&
             demandNoWorse &&
             compatibilityNoWorse &&
             strictlyBetter
-          );
-        });
+          ) {
+            const otherCharaId = umaCharaId(other.id);
+            if (otherCharaId === candidateCharaId || fixedGrandparents.length === 1) {
+              return false;
+            }
+            dominatorCharaIds.add(otherCharaId);
+            if (dominatorCharaIds.size >= 2) {
+              return false;
+            }
+          }
+        }
+        return true;
       });
     };
     const grandparentAssignmentsEquivalent =
@@ -5101,7 +5185,9 @@ export function SuccessionPlanner() {
           : secondCandidates;
         for (const firstUma of leftPool) {
           for (const secondUma of rightPool) {
-            if (firstUma.id !== secondUma.id) yield [firstUma, secondUma];
+            if (!sameCharacter(firstUma.id, secondUma.id)) {
+              yield [firstUma, secondUma];
+            }
           }
         }
         return;
@@ -5111,14 +5197,18 @@ export function SuccessionPlanner() {
         const fixedAsFirst = firstGrandparentById.get(fixedUma.id);
         if (fixedAsFirst) {
           for (const secondUma of secondCandidates) {
-            if (secondUma.id !== fixedUma.id) yield [fixedAsFirst, secondUma];
+            if (!sameCharacter(secondUma.id, fixedUma.id)) {
+              yield [fixedAsFirst, secondUma];
+            }
           }
         }
         if (!grandparentAssignmentsEquivalent) {
           const fixedAsSecond = secondGrandparentById.get(fixedUma.id);
           if (fixedAsSecond) {
             for (const firstUma of firstCandidates) {
-              if (firstUma.id !== fixedUma.id) yield [firstUma, fixedAsSecond];
+              if (!sameCharacter(firstUma.id, fixedUma.id)) {
+                yield [firstUma, fixedAsSecond];
+              }
             }
           }
         }
@@ -5160,7 +5250,12 @@ export function SuccessionPlanner() {
           const secondUma = secondCandidates[secondIndex];
           // 空祖辈槽没有左右语义：马娘组合只按 ID 升序生成一次。
           // 不同因子角色在下方交换 assignment，而不是反向遍历马娘。
-          if (firstUma.id >= secondUma.id) continue;
+          if (
+            firstUma.id >= secondUma.id ||
+            sameCharacter(firstUma.id, secondUma.id)
+          ) {
+            continue;
+          }
           yield [firstUma, secondUma];
         }
       }
@@ -5270,9 +5365,9 @@ export function SuccessionPlanner() {
       )) {
         const directUmas = [parentUma, firstGrandparent, secondGrandparent];
         if (
-          parentUma.id === firstGrandparent.id ||
-          parentUma.id === secondGrandparent.id ||
-          firstGrandparent.id === secondGrandparent.id
+          sameCharacter(parentUma.id, firstGrandparent.id) ||
+          sameCharacter(parentUma.id, secondGrandparent.id) ||
+          sameCharacter(firstGrandparent.id, secondGrandparent.id)
         ) {
           continue;
         }
@@ -6304,6 +6399,11 @@ export function SuccessionPlanner() {
           const paternalSummary = paternal.representative;
           const maternalSummary = maternal.representative;
           if (
+            sameCharacter(paternalSummary.parentId, maternalSummary.parentId)
+          ) {
+            continue;
+          }
+          if (
             !demandSatisfied(guaranteedFactorDemand, [
               ...paternalSummary.factors,
               ...maternalSummary.factors,
@@ -6946,15 +7046,15 @@ export function SuccessionPlanner() {
       design.positions.find((item) => item.code === code),
     );
 
-    const disallowedIds = new Set<number>();
+    const disallowedCharaIds = new Set<number>();
     if (position.generation === 1) {
-      disallowedIds.add(targetId);
-      if (coParentId) disallowedIds.add(coParentId);
+      disallowedCharaIds.add(umaCharaId(targetId));
+      if (coParentId) disallowedCharaIds.add(umaCharaId(coParentId));
       grandparentPositions.forEach((gp) => {
-        if (gp?.uma?.id) disallowedIds.add(gp.uma.id);
+        if (gp?.uma?.id) disallowedCharaIds.add(umaCharaId(gp.uma.id));
       });
     } else {
-      if (parentId) disallowedIds.add(parentId);
+      if (parentId) disallowedCharaIds.add(umaCharaId(parentId));
       const siblingCode =
         position.code === grandparentCodes[0]
           ? grandparentCodes[1]
@@ -6962,7 +7062,7 @@ export function SuccessionPlanner() {
       const siblingId =
         design.positions.find((item) => item.code === siblingCode)?.uma?.id ||
         0;
-      if (siblingId) disallowedIds.add(siblingId);
+      if (siblingId) disallowedCharaIds.add(umaCharaId(siblingId));
     }
 
     const reqSelfType = effectivePositionMinimumRequirement(position).self?.type;
@@ -7200,7 +7300,7 @@ export function SuccessionPlanner() {
     const results: RankedUmaPositionAlternative[] = [];
     data.umas.forEach((candidate) => {
       const isCurrent = candidate.id === position.uma?.id;
-      if (!isCurrent && disallowedIds.has(candidate.id)) return;
+      if (!isCurrent && disallowedCharaIds.has(umaCharaId(candidate.id))) return;
       if (!isCurrent && excludedUmaIdSet.has(candidate.id)) return;
       const setting = routeSettingForSlot(slot, candidate.id);
       const baseRouteRequirement = factorDemandForUma(

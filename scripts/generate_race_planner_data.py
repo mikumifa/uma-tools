@@ -11,44 +11,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import sqlite3
 from pathlib import Path
 
+from chara_variants import (
+    RACE_APTITUDE_KEYS,
+    build_character_variants,
+)
+
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / 'umalator' / 'data'
-PUBLIC_DIR = ROOT / 'umalator' / 'public'
-GAMETORA_NAMES_CACHE = DATA_DIR / 'gametora_zh_names.json'
-BWIKI_CACHE = DATA_DIR / 'bwiki_chara_icons.json'
-ICON_PATHS_JSON = DATA_DIR / 'icon_paths.json'
-GAMETORA_CHARA_ICON_URL = 'https://gametora.com/images/umamusume/characters/icons/chr_icon_{chara_id}.png'
-CJK_RE = re.compile(r'[\u4e00-\u9fff]')
 YEAR_OFFSETS = {1: (0,), 2: (24,), 3: (24, 48), 4: (48,)}
 
 
-def has_cjk(text: str | None) -> bool:
-    return bool(text and CJK_RE.search(text))
-
-
-def load_optional_json(path: Path) -> dict:
-    if not path.exists():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding='utf-8'))
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
-
-
-def load_cn_localization(cn_master: Path | None) -> tuple[dict[int, str], dict[int, str], dict[int, str]]:
+def load_cn_race_localization(cn_master: Path | None) -> tuple[dict[int, str], dict[int, str]]:
     if not cn_master or not cn_master.exists():
-        return {}, {}, {}
+        return {}, {}
     with sqlite3.connect(f"file:{cn_master}?mode=ro", uri=True) as db:
-        chara_names = {
-            int(idx): str(text)
-            for idx, text in db.execute('SELECT "index", text FROM text_data WHERE category=6')
-            if text
-        }
         race_by_instance = {
             int(idx): str(text)
             for idx, text in db.execute('SELECT "index", text FROM text_data WHERE category=28')
@@ -64,41 +42,7 @@ def load_cn_localization(cn_master: Path | None) -> tuple[dict[int, str], dict[i
                 WHERE t.text IS NOT NULL AND t.text <> ''
             ''')
         }
-    return chara_names, race_by_instance, race_by_program
-
-
-def resolve_chara_icon(chara_id: int, icon_paths: dict[str, str]) -> str:
-    mapped = icon_paths.get(str(chara_id))
-    if isinstance(mapped, str) and mapped:
-        rel = mapped.lstrip('/')
-        if (PUBLIC_DIR / rel).exists():
-            return rel
-    local_rel = f'icons/chara/chr_icon_{chara_id}.png'
-    if (PUBLIC_DIR / local_rel).exists():
-        return local_rel
-    return GAMETORA_CHARA_ICON_URL.format(chara_id=chara_id)
-
-
-def resolve_chara_name(
-    chara_id: int,
-    jp_name: str,
-    cn_names: dict[int, str],
-    gametora_names: dict[str, str],
-    bwiki_names: dict[str, str],
-) -> tuple[str, list[str]]:
-    cn_name = (cn_names.get(chara_id) or '').strip()
-    tw_raw = (gametora_names.get(str(chara_id)) or '').strip()
-    tw_name = tw_raw if has_cjk(tw_raw) else ''
-    bw_raw = (bwiki_names.get(str(chara_id)) or '').strip()
-    bw_name = bw_raw if has_cjk(bw_raw) else ''
-    jp_clean = (jp_name or '').strip()
-
-    chosen = cn_name or tw_name or bw_name or jp_clean or str(chara_id)
-    aliases: list[str] = []
-    for candidate in (cn_name, tw_name, bw_name, jp_clean):
-        if candidate and candidate != chosen and candidate not in aliases:
-            aliases.append(candidate)
-    return chosen, aliases
+    return race_by_instance, race_by_program
 
 
 def compute_master_sha256(primary: Path, cn_master: Path | None) -> str:
@@ -109,19 +53,7 @@ def compute_master_sha256(primary: Path, cn_master: Path | None) -> str:
 
 
 def generate(master: Path, cn_master: Path | None = None, refresh_remote: bool = False) -> dict:
-    if refresh_remote or not GAMETORA_NAMES_CACHE.exists():
-        try:
-            from generate_jp_forecast import load_or_fetch_gametora_names, load_or_scrape_bwiki_chara_cache
-            load_or_fetch_gametora_names(refresh=refresh_remote)
-            if refresh_remote or not BWIKI_CACHE.exists():
-                load_or_scrape_bwiki_chara_cache(refresh=refresh_remote)
-        except Exception as exc:
-            print(f"Warning: remote name cache refresh skipped ({exc})")
-
-    cn_chara_names, cn_race_by_instance, cn_race_by_program = load_cn_localization(cn_master)
-    gametora_chara = load_optional_json(GAMETORA_NAMES_CACHE).get('chara', {})
-    bwiki_names = load_optional_json(BWIKI_CACHE).get('names', {})
-    icon_paths = load_optional_json(ICON_PATHS_JSON)
+    cn_race_by_instance, cn_race_by_program = load_cn_race_localization(cn_master)
 
     with sqlite3.connect(f"file:{master}?mode=ro", uri=True) as db:
         db.row_factory = sqlite3.Row
@@ -181,11 +113,23 @@ def generate(master: Path, cn_master: Path | None = None, refresh_remote: bool =
         groups = {}
         for row in db.execute('SELECT * FROM single_mode_race_group ORDER BY id'):
             groups.setdefault(row['race_group_id'], []).append(row['race_program_id'])
+        # Goddess Cup (scenario 5): exclude the Junior Dec 2nd-half GUR (turn 24)
+        # so only the 3 qualifying scenario races remain: WBC (turn 48), SWBC
+        # (turn 72), and the Grand Masters final (post-calendar, program 2842).
+        # Climax / Make a New Track (scenario 4): 3 post-calendar finale races
+        # (programs 2301, 2401, 2501; all course variants share the same winner fans).
         scenario_events = [
             {'scenarioId': 5, 'turn': row['turn_num'],
              'programIds': groups.get(row['race_group_id'], [])}
-            for row in db.execute('SELECT * FROM single_mode_venus_sprace_data ORDER BY turn_num')
+            for row in db.execute(
+                'SELECT * FROM single_mode_venus_sprace_data WHERE turn_num > 24 ORDER BY turn_num'
+            )
         ]
+        if 2842 in programs:
+            scenario_events.append({'scenarioId': 5, 'turn': 73, 'programIds': [2842]})
+        for climax_turn, climax_pid in ((74, 2301), (76, 2401), (78, 2501)):
+            if climax_pid in programs:
+                scenario_events.append({'scenarioId': 4, 'turn': climax_turn, 'programIds': [climax_pid]})
         route_race_cols = {
             row['name'] for row in db.execute('PRAGMA table_info(single_mode_route_race)')
         }
@@ -213,30 +157,14 @@ def generate(master: Path, cn_master: Path | None = None, refresh_remote: bool =
                     'value': row['condition_value_1'], 'value2': row['condition_value_2'],
                 })
             routes.append({'id': route['id'], 'charaId': route['chara_id'], 'scenarioId': route['scenario_id'], 'goals': goals})
-        charas = []
-        for row in db.execute('''SELECT c.chara_id, r.*, t.text name FROM card_data c
-            JOIN card_rarity_data r ON r.card_id=c.id AND r.rarity=c.default_rarity
-            JOIN text_data t ON t.category=6 AND t."index"=c.chara_id
-            WHERE c.id=(SELECT MIN(other.id) FROM card_data other WHERE other.chara_id=c.chara_id)
-            ORDER BY c.chara_id'''):
-            keys = {'turf': 'ground_turf', 'dirt': 'ground_dirt', 'short': 'distance_short',
-                    'mile': 'distance_mile', 'middle': 'distance_middle', 'long': 'distance_long',
-                    'nige': 'running_style_nige', 'senko': 'running_style_senko',
-                    'sashi': 'running_style_sashi', 'oikomi': 'running_style_oikomi'}
-            chara_id = int(row['chara_id'])
-            name, aliases = resolve_chara_name(
-                chara_id, row['name'], cn_chara_names, gametora_chara, bwiki_names
-            )
-            icon = resolve_chara_icon(chara_id, icon_paths)
-            charas.append({
-                'id': chara_id,
-                'name': name,
-                'icon': icon,
-                **({'aliases': aliases} if aliases else {}),
-                'aptitudes': {key: row['proper_' + value] for key, value in keys.items()},
-            })
+        charas = build_character_variants(
+            db,
+            cn_master=cn_master,
+            group_keys=RACE_APTITUDE_KEYS,
+            refresh_remote=refresh_remote,
+        )
     return {
-        'schemaVersion': 2, 'masterSha256': compute_master_sha256(master, cn_master),
+        'schemaVersion': 3, 'masterSha256': compute_master_sha256(master, cn_master),
         'fanSets': fan_sets,
         'programs': programs, 'characters': charas, 'routes': routes,
         'scenarioEvents': scenario_events,

@@ -68,6 +68,59 @@
 .raceControls .intelTabs button {
   min-width: 84px;
 }
+.raceScenarioBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.raceScenarioBadge.scenario-5 {
+  background: var(--succession-maternal-soft);
+  color: #ae285f;
+}
+.raceScenarioBadge.scenario-4 {
+  background: #fff2d5;
+  color: #854705;
+}
+.raceScenarioStrip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--uma-border);
+  font-size: 13px;
+  color: var(--uma-muted);
+}
+.raceScenarioStrip > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.raceScenarioChip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 10px;
+  background: var(--race-goal);
+  color: #854705;
+  border-color: transparent;
+  line-height: 1.25;
+}
+.raceScenarioChip small {
+  font-size: 11px;
+  font-weight: normal;
+  color: #854705;
+  opacity: 0.85;
+}
+.raceScenarioChip:hover {
+  border-color: var(--uma-accent);
+}
 .raceInheritance {
   margin-top: 12px;
   border-top: 1px solid var(--uma-border);

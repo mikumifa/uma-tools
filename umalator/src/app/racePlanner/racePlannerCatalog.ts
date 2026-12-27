@@ -37,12 +37,15 @@ export type PlanningScenarioEvent = {
   programIds: number[];
 };
 export const PLANNER_CATALOG = data as unknown as {
+  schemaVersion?: number;
   masterSha256: string;
   fanSets: Record<number, number[]>;
   saddleGroups: Record<number, number>;
   programs: Record<string, RaceProgram>;
   characters: Array<{
     id: number;
+    charaId: number;
+    cardId?: number;
     name: string;
     icon?: string | null;
     aliases?: string[];
@@ -55,6 +58,9 @@ export const PLANNER_CATALOG = data as unknown as {
     programIds: number[];
   }>;
 };
+
+export const PLANNER_SCENARIO_IDS = [5, 4] as const;
+export type PlannerScenarioId = (typeof PLANNER_SCENARIO_IDS)[number];
 
 export const PLANNING_SCENARIOS = [
   { id: 1, name: "URA总决赛", endTurn: 72, characterGoals: true },
@@ -74,9 +80,10 @@ const YEAR_OFFSETS: Record<number, number[]> = {
 };
 
 export function planningDate(turn: number) {
+  if (turn > 72) return "决赛";
   const year = Math.floor((turn - 1) / 24);
   const month = Math.floor(((turn - 1) % 24) / 2) + 1;
-  return `${["初级年", "经典年", "高级年"][year] || "决赛"} ${month}月${turn % 2 ? "上半" : "下半"}`;
+  return `${["初级年", "经典年", "高级年"][year]} ${month}月${turn % 2 ? "上半" : "下半"}`;
 }
 
 export function planningRace(program: RaceProgram, turn: number): PlanningRace {
@@ -88,11 +95,14 @@ export function planningRace(program: RaceProgram, turn: number): PlanningRace {
   };
 }
 
-export function buildPlanningCalendar(charaId: number, scenarioId: number, routeId?: number) {
+export function buildPlanningCalendar(charaOrVariantId: number, scenarioId: number, routeId?: number) {
   const scenario =
     PLANNING_SCENARIOS.find((item) => item.id === scenarioId) || PLANNING_SCENARIOS[0];
+  const baseCharaId =
+    PLANNER_CATALOG.characters.find((item) => item.id === charaOrVariantId)?.charaId ??
+    charaOrVariantId;
   const routes = PLANNER_CATALOG.routes.filter(
-    (route) => route.scenarioId === 0 && route.charaId === charaId,
+    (route) => route.scenarioId === 0 && route.charaId === baseCharaId,
   );
   const characterRoute = routes.find((route) => route.id === routeId) || routes[0];
   const debut = characterRoute?.goals.find(
@@ -139,19 +149,6 @@ export function buildPlanningCalendar(charaId: number, scenarioId: number, route
         thumbnailId: program?.thumbnailId || 0,
       };
     });
-  if (scenarioId === 5) {
-    // The final follows SWBC outside the regular calendar. All course
-    // variants award the same winner fans as program 2842.
-    const final = PLANNER_CATALOG.programs["2842"];
-    automaticRaces.push({
-      turn: scenario.endTurn,
-      name: final.name,
-      fans: final.fans,
-      thumbnailId: final.thumbnailId,
-      programIds: [final.programId],
-      summaryOnly: true,
-    });
-  }
   if (!debut) errors.push("主数据库缺少这位马娘的出道赛目标，暂时无法规划。");
   goals
     .filter((goal) => goal.turn <= scenario.endTurn)

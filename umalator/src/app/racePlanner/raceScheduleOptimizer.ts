@@ -332,6 +332,8 @@ export function optimizeRaceSchedule(input: ScheduleInput): ScheduleResult {
   let automaticFans = 0;
   let automaticWins = 0;
   const automaticRaces: AutomaticRaceStep[] = [];
+  let lastTurnFans = 0;
+  let lastTurnWins = 0;
   steps.forEach((step) => {
     actualStreak = step.race ? actualStreak + 1 : 0;
     step.streak = actualStreak;
@@ -339,7 +341,7 @@ export function optimizeRaceSchedule(input: ScheduleInput): ScheduleResult {
     step.totalExpectedWins += automaticWins;
     let turnFans = step.totalExpectedFans;
     let turnWins = step.totalExpectedWins;
-    // Goddess year-end races happen after the regular turn. Their fixed
+    // Scenario races happen outside the regular turn action. Their fixed
     // returns cannot change the optimal path or advance/reset its race streak.
     for (const race of input.automaticRaces || []) {
       if (race.turn !== step.turn) continue;
@@ -356,7 +358,28 @@ export function optimizeRaceSchedule(input: ScheduleInput): ScheduleResult {
         expectedDrops: SCENARIO_RACE_DROP_RATE,
       });
     }
+    lastTurnFans = turnFans;
+    lastTurnWins = turnWins;
   });
+  // Post-calendar finale scenario races (turn > endTurn, e.g. Grand Masters
+  // final or Climax 3-race finale) occur after the final regular turn.
+  const postCalendarRaces = [...(input.automaticRaces || [])]
+    .filter((race) => race.turn > input.endTurn)
+    .sort((a, b) => a.turn - b.turn);
+  for (const race of postCalendarRaces) {
+    const expectedFans = race.fans * fanMultiplier;
+    automaticFans += expectedFans;
+    automaticWins += 1;
+    lastTurnFans += expectedFans;
+    lastTurnWins += 1;
+    automaticRaces.push({
+      ...race,
+      expectedFans,
+      totalExpectedFans: lastTurnFans,
+      totalExpectedWins: lastTurnWins,
+      expectedDrops: SCENARIO_RACE_DROP_RATE,
+    });
+  }
   return {
     steps,
     automaticRaces,

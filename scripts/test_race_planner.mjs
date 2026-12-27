@@ -14,6 +14,35 @@ assert.equal(uaf.scenario.id, 7);
 assert.equal(uaf.scenario.endTurn, 72);
 assert.deepEqual(uaf.fixedRaces, buildPlanningCalendar(chara, 1).fixedRaces);
 
+// Goddess Cup (scenario 5): exactly 3 scenario races (WBC, SWBC, Grand Masters), excluding Junior GUR (turn 24).
+const gm = buildPlanningCalendar(chara, 5);
+assert.equal(gm.automaticRaces.length, 3);
+assert.deepEqual(
+  gm.automaticRaces.map((r) => [r.turn, r.fans]),
+  [
+    [48, 10000],
+    [72, 20000],
+    [73, 30000],
+  ],
+);
+
+// Climax / Make a New Track (scenario 4): no character career goals beyond Debut (turn 12) + 3 finale races.
+const climax = buildPlanningCalendar(chara, 4);
+assert.equal(climax.scenario.id, 4);
+assert.equal(climax.scenario.endTurn, 72);
+assert.deepEqual(Object.keys(climax.fixedRaces), ["12"]);
+assert.equal(climax.automaticRaces.length, 3);
+assert.deepEqual(
+  climax.automaticRaces.map((r) => r.fans),
+  [7000, 10000, 30000],
+);
+
+// Variant lookup resolves base character's career route in buildPlanningCalendar.
+assert.deepEqual(
+  buildPlanningCalendar(100303, 5).fixedRaces,
+  buildPlanningCalendar(1003, 5).fixedRaces,
+);
+
 const { dailyJewelRuns, expectedRunsToLimit } = (
   await runnerImport(resolve("umalator/src/app/racePlanner/dailyJewelRuns.ts"))
 ).module;
@@ -26,17 +55,52 @@ assert.equal(expectedRunsToLimit([1, 0.5], 2), 1.5);
 assert.equal(expectedRunsToLimit([1], 2), 2);
 assert.ok(Math.abs(expectedRunsToLimit([0.5, 0.5], 2) - 20 / 9) < 1e-12);
 assert.equal(expectedRunsToLimit([0.04, 0.05, 0.01]), expectedRunsToLimit([0.01, 0.05, 0.04]));
-assert.equal(dailyJewelRuns({ steps: [{ expectedDrops: 1 }], automaticRaces: [{ expectedDrops: 1 }] }), 10);
+assert.equal(
+  dailyJewelRuns({ steps: [{ expectedDrops: 1 }], automaticRaces: [{ expectedDrops: 1 }] }),
+  10,
+);
 assert.throws(() => expectedRunsToLimit([1.1]), RangeError);
 
+// Verify succession_data.json JP sync + 10-aptitude variant splitting.
+const succession = JSON.parse(await readFile("umalator/data/succession_data.json", "utf8"));
+assert.ok(succession.umas.length >= 152, `Expected JP + 17 variants, got ${succession.umas.length}`);
+const succById = new Map(succession.umas.map((u) => [u.id, u]));
+assert.equal(succById.get(1003)?.charaId, 1003);
+assert.equal(succById.get(100303)?.charaId, 1003);
+assert.equal(succById.get(1003)?.aptitudes.long, 6);
+assert.equal(succById.get(100303)?.aptitudes.long, 7);
+assert.equal(succById.get(1025)?.aptitudes.oikomi, 5);
+assert.equal(succById.get(102502)?.aptitudes.oikomi, 7);
+assert.deepEqual(succById.get(1003)?.relationTypes, succById.get(100303)?.relationTypes);
+assert.ok(succById.has(1137), "Expected JP-only character 1137 in succession_data.json");
+
 const catalog = JSON.parse(await readFile("umalator/data/race_planner_data.json", "utf8"));
-const { rankings } = JSON.parse(await readFile("umalator/data/race_planner_rankings.json", "utf8"));
-assert.ok(catalog.characters.length >= 135, `Expected JP roster, got ${catalog.characters.length}`);
-assert.equal(rankings.jewels.length, catalog.characters.length);
-assert.equal(rankings.fans.length, catalog.characters.length);
+const rankingsFile = JSON.parse(await readFile("umalator/data/race_planner_rankings.json", "utf8"));
+const { rankings } = rankingsFile;
+assert.equal(rankingsFile.schemaVersion, 4);
+assert.ok(
+  catalog.characters.length >= 146,
+  `Expected JP + 11 ground/distance variants, got ${catalog.characters.length}`,
+);
+// Unified leaderboard contains both Goddess Cup (5) and Climax (4) rows for every character variant.
+assert.equal(rankings.jewels.length, catalog.characters.length * 2);
+assert.equal(rankings.fans.length, catalog.characters.length * 2);
+assert.equal(
+  rankings.jewels.filter((row) => row.scenarioId === 5).length,
+  catalog.characters.length,
+);
+assert.equal(
+  rankings.jewels.filter((row) => row.scenarioId === 4).length,
+  catalog.characters.length,
+);
+
 const charById = new Map(catalog.characters.map((c) => [c.id, c]));
 assert.equal(charById.get(1001)?.name, "特别周");
 assert.equal(charById.get(1001)?.icon, "icons/chara/chr_icon_1001.png");
+assert.equal(charById.get(100303)?.charaId, 1003);
+assert.equal(charById.get(100303)?.aptitudes.long, 7);
+assert.equal(charById.get(102902)?.aptitudes.dirt, 7);
+assert.equal(charById.get(105202)?.aptitudes.mile, 7);
 assert.equal(charById.get(1094)?.name, "森林宝袋");
 assert.equal(charById.get(1133)?.name, "時代創世");
 assert.equal(charById.get(1133)?.icon, "icons/chara/chr_icon_1133.png");
@@ -52,13 +116,23 @@ assert.equal(
   "https://gametora.com/images/umamusume/characters/icons/chr_icon_1137.png",
 );
 assert.equal(charById.get(1143)?.name, "比萨胜驹");
+
+// Vodka base (1008) ranks higher in Climax (4) than Goddess Cup (5) for jewels,
+// while Vodka alt (100802) ranks higher in Goddess Cup (5) than Climax (4).
+const vodkaBase4 = rankings.jewels.find((r) => r.charaId === 1008 && r.scenarioId === 4);
+const vodkaBase5 = rankings.jewels.find((r) => r.charaId === 1008 && r.scenarioId === 5);
+const vodkaAlt5 = rankings.jewels.find((r) => r.charaId === 100802 && r.scenarioId === 5);
+assert.ok(vodkaBase4.dailyRuns < vodkaBase5.dailyRuns);
+assert.ok(vodkaAlt5.dailyRuns < vodkaBase4.dailyRuns);
+
 for (const [i, entry] of rankings.jewels.entries()) {
   assert.ok(Number.isFinite(entry.dailyRuns));
-  if (i) assert.ok(entry.dailyRuns >= rankings.jewels[i - 1].dailyRuns);
+  if (i) assert.ok(entry.dailyRuns >= rankings.jewels[i - 1].dailyRuns - 1e-12);
 }
 for (const [i, entry] of rankings.fans.entries()) {
   if (i) assert.ok(entry.expectedFans <= rankings.fans[i - 1].expectedFans + 1e-9);
 }
+
 // Check the full first-hit distribution independently, including zero-drop runs.
 function firstHitMean(probabilities) {
   const left = new Float64Array(20);
@@ -74,11 +148,17 @@ function firstHitMean(probabilities) {
   assert.ok(left.reduce((a, b) => a + b, 0) < 1e-14);
   return mean;
 }
-for (const [name, five, four] of [["特别周", 35, 13], ["西野花", 39, 8]]) {
-  const entry = rankings.jewels.find((row) => row.name === name);
-  const expected = firstHitMean([...Array(five).fill(0.05), ...Array(four).fill(0.04)]);
-  assert.ok(Math.abs(entry.dailyRuns - expected) < 1e-10);
-}
+const { planRaces } = (
+  await runnerImport(resolve("umalator/src/app/racePlanner/plan.ts"))
+).module;
+const spwPlan = planRaces(charById.get(1001), 0, "jewels", 0, 5);
+const spwProbs = [
+  ...spwPlan.schedule.steps.map((s) => s.expectedDrops),
+  ...spwPlan.schedule.automaticRaces.map((r) => r.expectedDrops),
+].filter((p) => p > 0);
+const spwRanked = rankings.jewels.find((row) => row.charaId === 1001 && row.scenarioId === 5);
+assert.ok(Math.abs(spwRanked.dailyRuns - firstHitMean(spwProbs)) < 1e-10);
+
 const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 const base = server.resolvedUrls.local[0];
 let browser;
@@ -109,16 +189,67 @@ try {
   const stats = page.locator(".raceStats dd");
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("uma-race-planner-v1")));
 
+  // 1. Check SuccessionPlanner variant selection, same-character exclusion, and shared relation score in browser.
   await page.goto(base + "succession/");
+  await page.getByRole("button", { name: "养成马娘", exact: true }).click();
+  await page.getByLabel("搜索养成马娘").fill("紫云");
+  await page.getByRole("button", { name: /选择东海帝王 \[紫云中的寻梦蝶\]/ }).click();
+  await page
+    .locator('[data-lineage-slot="father"]')
+    .getByRole("button", { name: "设置计划马娘" })
+    .click();
+  await page.getByLabel("搜索父亲 A").fill("东海帝王");
+  const baseTeioBtn = page.getByRole("button", { name: /东海帝王，已在其他位置选择/ });
+  assert.equal(await baseTeioBtn.first().isDisabled(), true);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "养成马娘", exact: true }).click();
+  await page.getByLabel("搜索养成马娘").fill("1001");
+  await page.getByRole("button", { name: "选择特别周", exact: true }).click();
+  await page
+    .locator('[data-lineage-slot="father"]')
+    .getByRole("button", { name: "设置计划马娘" })
+    .click();
+  await page.getByLabel("搜索父亲 A").fill("东海帝王");
+  await page.getByRole("button", { name: "选择东海帝王", exact: true }).click();
+  const fatherCompatBase = await page
+    .locator('[data-lineage-slot="father"] .successionUmaCompatibility strong')
+    .textContent();
+  assert.ok(Number(fatherCompatBase) > 0);
+  await page
+    .locator('[data-lineage-slot="mother"]')
+    .getByRole("button", { name: "设置计划马娘" })
+    .click();
+  await page.getByLabel("搜索母亲 B").fill("紫云");
+  assert.equal(
+    await page
+      .getByRole("button", { name: /东海帝王 \[紫云中的寻梦蝶\]，已在其他位置选择/ })
+      .isDisabled(),
+    true,
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "清除父亲 A", exact: true }).click();
+  await page
+    .locator('[data-lineage-slot="father"]')
+    .getByRole("button", { name: "设置计划马娘" })
+    .click();
+  await page.getByLabel("搜索父亲 A").fill("紫云");
+  await page.getByRole("button", { name: /选择东海帝王 \[紫云中的寻梦蝶\]/ }).click();
+  const fatherCompatVariant = await page
+    .locator('[data-lineage-slot="father"] .successionUmaCompatibility strong')
+    .textContent();
+  assert.equal(fatherCompatVariant, fatherCompatBase);
+
+  // 2. Navigate to 石活赛程.
   const tabs = await page.locator(".appNav button").allTextContents();
   assert.equal(tabs[tabs.indexOf("种马设计") + 1], "石活赛程");
   await click("石活赛程");
   await stats.first().waitFor();
   assert.equal(page.url(), base + "race-planner/");
   assert.match(await page.locator(".raceBar h2").first().innerText(), /^石活赛程/);
-  assert.equal(await stats.nth(4).textContent(), "平均 11.09 局");
-  await page.locator(".raceDailyNote summary").click();
-  assert.match(await page.locator(".raceDailyNote").innerText(), /1\.80 次掉落/);
+  assert.equal(await page.locator(".raceScenarioChip").count(), 3);
+  // No extra scenario toggle or comparison bar on the main page.
+  assert.equal(await page.getByRole("group", { name: "剧本条件" }).count(), 0);
   assert.equal(await bonus.inputValue(), "120");
   await bonus.fill("");
   await bonus.blur();
@@ -128,6 +259,17 @@ try {
   await page.reload();
   assert.equal(await bonus.inputValue(), "0");
   await bonus.fill("40");
+
+  // Select outfit variant (雪之美人 [茶点雪女]) -> automatically picks its better scenario (巅峰杯) in fans mode.
+  await click("育成马娘");
+  await page.getByLabel("搜索育成马娘").fill("茶点雪女");
+  await page.getByRole("button", { name: /选择雪之美人 \[茶点雪女\]/ }).click();
+  assert.equal((await saved()).charaId, 102902);
+  assert.match(await page.locator(".raceBar h2").first().innerText(), /巅峰杯/);
+  assert.equal(await page.locator(".raceYears .goal").count(), 1);
+  assert.match(await page.locator(".raceScenarioStrip").innerText(), /闪耀之星巅峰杯 第1战/);
+
+  // Select JP-only character with GameTora icon fallback.
   await click("育成马娘");
   await page.getByLabel("搜索育成马娘").fill("no-match");
   await page.getByText("没有符合条件的马娘").waitFor();
@@ -146,28 +288,42 @@ try {
   assert.equal((await saved()).charaId, 1002);
   assert.equal(await bonus.inputValue(), "40");
 
+  // Check unified leaderboard (总表格): 292 rows (both 无（女神杯） and 巅峰杯 together).
   await click("挂钻");
   await click("排行榜");
   const winner = rankings.jewels[0];
   const board = page.getByRole("dialog");
   const dailyCells = board.locator('[data-label="每日刷满平均局数"]');
   assert.match(await board.locator('th[aria-sort="ascending"]').innerText(), /刷满 20 次/);
+  assert.equal(await dailyCells.count(), catalog.characters.length * 2);
   assert.deepEqual(
     await dailyCells.allTextContents(),
     rankings.jewels.map((row) => `${row.dailyRuns.toFixed(4)} 局`),
   );
+
+  // Search for a character and confirm both 无（女神杯） and 巅峰杯 rows appear in the unified table.
+  const search = page.getByLabel("搜索排行榜马娘");
+  await search.fill("伏特加");
+  assert.equal(await board.locator("tbody tr").count(), 4); // 2 variants x 2 scenarios
+  // Pick Vodka base's 巅峰杯 row from the unified table and verify Climax schedule loads.
+  await board.getByRole("button", { name: "使用伏特加（巅峰杯）的排名方案", exact: true }).click();
+  await page.locator("dialog").waitFor({ state: "detached" });
+  assert.equal((await saved()).charaId, 1008);
+  assert.equal((await saved()).scenarioId, 4);
+  assert.match(await page.locator(".raceBar h2").first().innerText(), /巅峰杯/);
+  assert.equal(await page.locator(".raceYears .goal").count(), 1);
+
+  // Reopen leaderboard, switch to fans & back to jewels, and pick #1 overall winner.
+  await click("排行榜");
   await board.getByRole("button", { name: "期望粉丝" }).click();
   assert.match(await board.locator('th[aria-sort="descending"]').innerText(), /期望粉丝/);
   await board.getByRole("button", { name: "挂钻局数" }).click();
-  const search = page.getByLabel("搜索排行榜马娘");
   await search.fill(String(winner.charaId));
-  assert.equal(
-    await page.locator('[data-label="每日刷满平均局数"]').first().textContent(),
-    `${winner.dailyRuns.toFixed(4)} 局`,
-  );
-  await click(`使用${winner.name}的排名方案`);
+  const winnerCondition = winner.scenarioId === 4 ? "巅峰杯" : "无（女神杯）";
+  await click(`使用${winner.name}（${winnerCondition}）的排名方案`);
   await page.locator("dialog").waitFor({ state: "detached" });
   assert.equal((await saved()).routeId, winner.routeId);
+  assert.equal((await saved()).scenarioId, winner.scenarioId);
   assert.equal(await stats.nth(2).textContent(), winner.expectedDrops.toFixed(2));
   assert.equal(await stats.nth(4).textContent(), `平均 ${winner.dailyRuns.toFixed(2)} 局`);
   assert.equal(
@@ -180,7 +336,7 @@ try {
   await page.keyboard.press("Escape");
   const count = await page.locator(".raceYears .race").count();
   await click("列表");
-  assert.equal(await page.locator("tbody tr").count(), winner.raceCount - 1);
+  assert.equal(await page.locator("tbody tr").count(), winner.raceCount);
   assert.equal(await page.getByText("剧本", { exact: true }).count(), 3);
 
   await click("复制参赛计划");
@@ -202,6 +358,7 @@ try {
   await click("赛程日历");
   assert.equal(await bonus.inputValue(), "120");
   assert.equal((await saved()).objective, "fans");
+  assert.equal((await saved()).scenarioId, 0);
   await page.goBack();
   assert.equal(page.url(), base + "succession/");
   await page.goForward();
@@ -214,7 +371,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
   assert.deepEqual(errors, []);
-  console.log("Race planner browser checks passed.");
+  console.log("Race planner unified leaderboard & succession variant checks passed.");
 } finally {
   await browser?.close();
   await server.close();

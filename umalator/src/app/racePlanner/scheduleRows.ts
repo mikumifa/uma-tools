@@ -13,29 +13,38 @@ const grades: Record<number, string> = {
 };
 
 export function scheduleRows(result: ScheduleResult) {
-  return result.steps.flatMap((step) => [
-    {
-      ...step,
-      name: step.race?.name || "训练",
-      grade: step.race ? grades[step.race.grade] || "其他" : "",
-      baseFans: step.race?.fans || 0,
-      automatic: false,
-    },
+  const lastStepTurn = result.steps[result.steps.length - 1]?.turn ?? 72;
+  const toAutomaticRow = (race: ScheduleResult["automaticRaces"][number], isFinal: boolean) => ({
+    ...race,
+    automatic: true,
+    isFinal,
+    grade: "剧本重赏",
+    baseFans: race.fans,
+    race: null,
+    fixed: true,
+    streak: 0,
+    winProbability: 1,
+    lossPlace: null,
+    lossFans: 0,
+  });
+  return [
+    ...result.steps.flatMap((step) => [
+      {
+        ...step,
+        name: step.race?.name || "训练",
+        grade: step.race ? grades[step.race.grade] || "其他" : "",
+        baseFans: step.race?.fans || 0,
+        automatic: false,
+        isFinal: false,
+      },
+      ...result.automaticRaces
+        .filter((race) => race.turn === step.turn && !race.summaryOnly)
+        .map((race) => toAutomaticRow(race, false)),
+    ]),
     ...result.automaticRaces
-      .filter((race) => race.turn === step.turn && !race.summaryOnly)
-      .map((race) => ({
-        ...race,
-        automatic: true,
-        grade: "剧本重赏",
-        baseFans: race.fans,
-        race: null,
-        fixed: true,
-        streak: 0,
-        winProbability: 1,
-        lossPlace: null,
-        lossFans: 0,
-      })),
-  ]);
+      .filter((race) => race.turn > lastStepTurn && !race.summaryOnly)
+      .map((race) => toAutomaticRow(race, true)),
+  ];
 }
 
 export type Row = ReturnType<typeof scheduleRows>[number];
@@ -78,7 +87,9 @@ export function exportCsv(rows: Row[], character: string, scenario: string) {
     ...rows.map((row) => [
       character,
       scenario,
-      planningDate(row.turn) + (row.automatic ? "结束后" : ""),
+      row.isFinal
+        ? "决赛"
+        : planningDate(row.turn) + (row.automatic ? "结束后" : ""),
       row.turn,
       row.name,
       row.race?.programId ?? "",
