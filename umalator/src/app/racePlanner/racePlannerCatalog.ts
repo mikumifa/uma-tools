@@ -47,6 +47,8 @@ export const PLANNER_CATALOG = data as unknown as {
     charaId: number;
     cardId?: number;
     name: string;
+    baseName?: string;
+    epithet?: string;
     icon?: string | null;
     aliases?: string[];
     aptitudes: Record<Ground | Distance | "nige" | "senko" | "sashi" | "oikomi", number>;

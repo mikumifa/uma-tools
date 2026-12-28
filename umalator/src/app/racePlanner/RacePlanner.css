@@ -313,8 +313,12 @@
 }
 .raceScroll th,
 .raceScroll td {
-  padding: 9px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--uma-border);
+}
+.raceDialog .raceScroll th,
+.raceDialog .raceScroll td {
+  padding: 8px 8px;
 }
 .raceScroll th {
   position: sticky;
@@ -331,13 +335,18 @@
 }
 .raceScroll .raceName {
   flex-wrap: nowrap;
+  white-space: normal;
+  min-width: 0;
+}
+.raceScroll .raceName .umaNameBlock {
+  max-width: 168px;
 }
 .raceScroll .successionPortrait {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
 }
 .raceScroll .raceFactors {
-  min-width: 150px;
+  min-width: 120px;
 }
 
 @media (max-width: 960px) {

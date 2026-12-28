@@ -258,6 +258,7 @@ def build_character_variants(
             if group_index == 0:
                 entry_id = chara_id
                 display_name = base_name
+                epithet_tag = ''
                 icon = resolve_chara_icon(chara_id, icon_paths)
                 if has_variants:
                     for card in group_cards:
@@ -288,7 +289,8 @@ def build_character_variants(
                         if extra not in extra_epithets:
                             extra_epithets.append(extra)
                 epithet_label = ' / '.join(epithets)
-                display_name = f'{base_name} [{epithet_label}]'
+                epithet_tag = f'[{epithet_label}]'
+                display_name = f'{base_name} {epithet_tag}'
                 icon = resolve_card_icon(
                     lead_card_id,
                     chara_id,
@@ -312,6 +314,8 @@ def build_character_variants(
                     'charaId': chara_id,
                     'cardId': lead_card_id,
                     'name': display_name,
+                    'baseName': base_name,
+                    **({'epithet': epithet_tag} if epithet_tag else {}),
                     'icon': icon,
                     **({'aliases': aliases} if aliases else {}),
                     'aptitudes': lead['aptitudes'],

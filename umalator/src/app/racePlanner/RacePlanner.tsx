@@ -6,6 +6,7 @@ import {
   APTITUDE_LABELS,
   FactorIcon,
   RankIcon,
+  UmaName,
   UmaPortrait,
   UmaSelect,
 } from "../SuccessionPlanner";
@@ -41,11 +42,11 @@ const characters = PLANNER_CATALOG.characters.map((character) => ({
 const byId = new Map(characters.map((character) => [character.id, character]));
 const objectives = ["fans", "jewels"] as const;
 const SCENARIO_CONDITION_LABELS: Record<number, string> = {
-  5: "无（女神杯）",
+  5: "UAF",
   4: "巅峰杯",
 };
 const rankingsCurrent =
-  rankings.schemaVersion === 4 &&
+  rankings.schemaVersion === 5 &&
   rankings.masterSha256 === PLANNER_CATALOG.masterSha256 &&
   rankings.winRateModelVersion === REFERENCE_WIN_RATE_MODEL_VERSION &&
   rankings.jewelModelVersion === JEWEL_MODEL_VERSION;
@@ -205,7 +206,7 @@ function Leaderboard({
             <tr>
               <th>排名</th>
               <th>马娘</th>
-              <th>剧本条件</th>
+              <th>剧本</th>
               <th aria-sort={objective === "jewels" ? "ascending" : undefined}>
                 刷满 {DAILY_DROP_LIMIT} 次平均局数{objective === "jewels" && " ↑"}
               </th>
@@ -219,18 +220,25 @@ function Leaderboard({
           </thead>
           <tbody>
             {entries.map((entry) => {
-              const conditionLabel = SCENARIO_CONDITION_LABELS[entry.scenarioId] || "剧本";
+              const conditionLabel = SCENARIO_CONDITION_LABELS[entry.scenarioId] || "UAF";
               return (
-                <tr key={`${entry.charaId}-${entry.scenarioId}`}>
+                <tr key={entry.charaId}>
                   <td class="racePlace">{entry.rank}</td>
                   <td>
-                    <strong class="raceName">
+                    <div class="raceName">
                       <UmaPortrait uma={byId.get(entry.charaId)} />
-                      <span>{entry.name}</span>
-                    </strong>
+                      <UmaName uma={entry} />
+                    </div>
                   </td>
-                  <td data-label="剧本条件">
-                    <span class={`raceScenarioBadge scenario-${entry.scenarioId}`}>
+                  <td data-label="剧本">
+                    <span
+                      class={`raceScenarioBadge scenario-${entry.scenarioId}`}
+                      title={
+                        entry.scenarioId === 4
+                          ? "巅峰杯（无生涯赛程，仅出道赛与3场决赛）"
+                          : "UAF / 常规剧本（含生涯赛程与3场剧本赛）"
+                      }
+                    >
                       {conditionLabel}
                     </span>
                   </td>
@@ -246,12 +254,12 @@ function Leaderboard({
                   </td>
                   <td>
                     <button
-                      aria-label={`使用${entry.name}（${conditionLabel}）的排名方案`}
+                      aria-label={`使用${entry.name}的排名方案`}
                       onClick={() => {
                         patch({
                           charaId: entry.charaId,
                           routeId: entry.routeId,
-                          scenarioId: entry.scenarioId as PlannerScenarioId,
+                          scenarioId: 0,
                         });
                         close();
                       }}
@@ -267,11 +275,11 @@ function Leaderboard({
         {!entries.length && <p class="successionPickerEmpty">没有符合条件的马娘</p>}
       </div>
       <footer class="successionPickerFooter">
-        含常规（女神杯）与巅峰杯 ·{" "}
+        按最优剧本（UAF / 巅峰杯）统计 ·{" "}
         {objective === "jewels"
           ? `按刷满 ${DAILY_DROP_LIMIT} 次的平均局数从少到多排序`
           : `粉丝加成 ${fanBonus}% · 已含 1.10 修正`}{" "}
-        · {entries.length} 条
+        · {entries.length} 位
       </footer>
     </Dialog>
   );
@@ -503,17 +511,20 @@ export default function RacePlanner() {
       PLANNER_CATALOG.routes.find(
         (item) => item.charaId === character.charaId && item.scenarioId === 0,
       )?.id;
-    const presets: Partial<Record<PlannerScenarioId, RaceInheritanceDemand[]>> = {};
-    if (rankingsCurrent) {
-      for (const entry of rankings.rankings[objective]) {
-        if (entry.charaId !== character.id) continue;
-        const sid = entry.scenarioId as PlannerScenarioId;
-        if (sid === 4 || entry.routeId === baseRoute) {
-          presets[sid] = entry.demands as RaceInheritanceDemand[];
-        }
-      }
+    const ranked = rankingsCurrent
+      ? rankings.rankings[objective].find((item) => item.charaId === character.id)
+      : undefined;
+    if (
+      ranked &&
+      !scenarioId &&
+      (ranked.scenarioId === 4 || ranked.routeId === baseRoute)
+    ) {
+      const sid = ranked.scenarioId as PlannerScenarioId;
+      return planBestScenario(character, routeId, objective, fanBonus, sid, {
+        [sid]: ranked.demands as RaceInheritanceDemand[],
+      });
     }
-    return planBestScenario(character, routeId, objective, fanBonus, scenarioId, presets);
+    return planBestScenario(character, routeId, objective, fanBonus, scenarioId);
   }, [character, routeId, objective, fanBonus, scenarioId]);
   const rows = useMemo(() => scheduleRows(schedule), [schedule]);
   const dailyRuns = useMemo(() => dailyJewelRuns(schedule), [schedule]);
@@ -533,9 +544,7 @@ export default function RacePlanner() {
     <main class="successionPlanner racePlanner">
       <section class="successionPanel">
         <header class="raceBar">
-          <h2>
-            石活赛程 <small>{calendar.scenario.name}</small>
-          </h2>
+          <h2>石活赛程</h2>
           <div>
             <button onClick={() => setSettings(defaults)}>重置规划</button>
             <button
@@ -633,7 +642,11 @@ export default function RacePlanner() {
             </h2>
             <div>
               <button onClick={copyPlan}>复制参赛计划</button>
-              <button onClick={() => exportCsv(rows, character.name, calendar.scenario.name)}>
+              <button
+                onClick={() =>
+                  exportCsv(rows, character.name, SCENARIO_CONDITION_LABELS[activeScenarioId])
+                }
+              >
                 导出 CSV
               </button>
             </div>

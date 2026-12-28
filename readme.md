@@ -12,11 +12,11 @@ This runs `vite` (Preact preset) to serve the app on port 8000 with rebuilds.
 - `npm run build`: Vite build to `dist/` (data lives in `umalator/data`).
 - `npm run preview`: Preview the production build locally.
 
-石活赛程 lives at `/race-planner/`, next to 种马设计. Its unified leaderboard
-ranks every character variant under both 荣耀女神杯 (character career goals plus
-3 scenario races: WBC, SWBC, and Grand Masters, excluding Junior GUR) and 巅峰杯
-(no character career goals: Debut plus 3 finale races) together in one table,
-using `jp-master.mdb` (with CN simplified names/races from `master.mdb`,
+石活赛程 lives at `/race-planner/`, next to 种马设计. Its leaderboard shows each
+character variant's optimal scenario: 巅峰杯 (no character career goals: Debut
+plus 3 finale races) when it outperforms 荣耀女神杯 (character career goals plus
+3 scenario races: WBC, SWBC, and Grand Masters, excluding Junior GUR), otherwise
+UAF, using `jp-master.mdb` (with CN simplified names/races from `master.mdb`,
 GameTora `zh-tw` / Chinese fallbacks, and Bwiki / GameTora icon fallbacks),
 splitting outfit variants whose aptitudes differ, and stores preferences in the
 current browser. To refresh just the race data and both rankings, run these

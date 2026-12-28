@@ -31,6 +31,8 @@ function planBestRouteForScenario(character, objective, scenarioId) {
     charaId: character.id,
     baseCharaId: character.charaId,
     name: character.name,
+    baseName: character.baseName || character.name,
+    ...(character.epithet ? { epithet: character.epithet } : {}),
     scenarioId,
     routeId: best.routeId,
     schedule: best.schedule,
@@ -39,46 +41,57 @@ function planBestRouteForScenario(character, objective, scenarioId) {
   };
 }
 
-function rankUnified(objective) {
-  const rows = [];
-  for (const character of catalog.characters) {
-    for (const scenarioId of PLANNER_SCENARIO_IDS) {
-      rows.push(planBestRouteForScenario(character, objective, scenarioId));
-    }
-  }
+function rankBestPerCharacter(objective) {
+  const rows = catalog.characters.map((character) => {
+    const evaluated = PLANNER_SCENARIO_IDS.map((scenarioId) =>
+      planBestRouteForScenario(character, objective, scenarioId),
+    );
+    evaluated.sort((a, b) => compareRankedPlans(a, b, objective));
+    return evaluated[0];
+  });
   return rows
-    .sort(
-      (a, b) =>
-        compareRankedPlans(a, b, objective) ||
-        a.charaId - b.charaId ||
-        b.scenarioId - a.scenarioId,
-    )
-    .map(({ charaId, baseCharaId, name, scenarioId, routeId, schedule, demands, dailyRuns }) => ({
-      charaId,
-      baseCharaId,
-      name,
-      scenarioId,
-      routeId,
-      expectedFans: schedule.expectedFans,
-      expectedDrops: schedule.expectedDrops,
-      dailyRuns,
-      raceCount: schedule.raceCount + schedule.automaticRaces.length,
-      demands,
-    }));
+    .sort((a, b) => compareRankedPlans(a, b, objective) || a.charaId - b.charaId)
+    .map(
+      ({
+        charaId,
+        baseCharaId,
+        name,
+        baseName,
+        epithet,
+        scenarioId,
+        routeId,
+        schedule,
+        demands,
+        dailyRuns,
+      }) => ({
+        charaId,
+        baseCharaId,
+        name,
+        baseName,
+        ...(epithet ? { epithet } : {}),
+        scenarioId,
+        routeId,
+        expectedFans: schedule.expectedFans,
+        expectedDrops: schedule.expectedDrops,
+        dailyRuns,
+        raceCount: schedule.raceCount + schedule.automaticRaces.length,
+        demands,
+      }),
+    );
 }
 
+const fans = rankBestPerCharacter("fans");
+const jewels = rankBestPerCharacter("jewels");
+
 const data = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   masterSha256: catalog.masterSha256,
   winRateModelVersion: REFERENCE_WIN_RATE_MODEL_VERSION,
   jewelModelVersion: JEWEL_MODEL_VERSION,
   fanModel: FAN_MODEL,
   scenarios: [...PLANNER_SCENARIO_IDS],
   fanBonus: 0,
-  rankings: {
-    fans: rankUnified("fans"),
-    jewels: rankUnified("jewels"),
-  },
+  rankings: { fans, jewels },
 };
 
 await writeFile(
@@ -87,6 +100,8 @@ await writeFile(
   "utf8",
 );
 
+const climaxFans = fans.filter((row) => row.scenarioId === 4).length;
+const climaxJewels = jewels.filter((row) => row.scenarioId === 4).length;
 console.log(
-  `Ranked ${data.rankings.fans.length} unified (character x scenario) rows for both objectives.`,
+  `Ranked ${catalog.characters.length} characters (1 optimal row each; Climax wins: ${climaxFans} in fans, ${climaxJewels} in jewels).`,
 );

@@ -213,11 +213,30 @@
   min-width: 0;
 }
 
-.successionSelectedUma strong {
+.successionSelectedUma strong,
+.umaNameBlock > strong {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.umaNameBlock {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.umaNameBlock > .umaEpithet {
+  display: block;
+  margin-top: 1px;
+  color: var(--uma-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .successionUmaCompatibility {
@@ -440,7 +459,8 @@
   box-shadow: 0 0 0 2px #e0e7ff;
 }
 
-.successionPickerCard.selected .successionPickerCardBody > strong {
+.successionPickerCard.selected .successionPickerCardBody > strong,
+.successionPickerCard.selected .successionPickerCardBody > .umaNameBlock > strong {
   padding-right: 27px;
 }
 
@@ -456,7 +476,8 @@
   transform: none;
 }
 
-.successionPickerCard.occupied .successionPickerCardBody > strong {
+.successionPickerCard.occupied .successionPickerCardBody > strong,
+.successionPickerCard.occupied .successionPickerCardBody > .umaNameBlock > strong {
   padding-right: 58px;
 }
 
@@ -618,11 +639,15 @@
   flex: 0 0 auto;
   width: 46px;
   height: 46px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #e8eef8;
-  box-shadow: 0 0 0 1px var(--uma-border), 0 2px 8px rgba(30, 41, 59, 0.12);
-  object-fit: cover;
+  object-fit: contain;
+}
+
+img.successionPortrait {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
 }
 
 .successionPortrait.large {
@@ -633,6 +658,10 @@
 
 .successionPortrait.empty,
 .successionPortrait.fallback {
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e8eef8;
+  box-shadow: 0 0 0 1px var(--uma-border), 0 2px 8px rgba(30, 41, 59, 0.12);
   color: var(--uma-muted);
   font-weight: 800;
 }

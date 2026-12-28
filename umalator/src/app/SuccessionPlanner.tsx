@@ -40,6 +40,8 @@ type SuccessionUma = {
   charaId?: number;
   cardId?: number;
   name: string;
+  baseName?: string;
+  epithet?: string;
   icon?: string | null;
   aliases?: string[];
   aptitudes: Record<AptitudeKey, number>;
@@ -1546,6 +1548,35 @@ export function RankIcon({
   );
 }
 
+export function splitUmaDisplayName(uma: {
+  name: string;
+  baseName?: string;
+  epithet?: string;
+}) {
+  if (uma.baseName) {
+    return { baseName: uma.baseName, epithet: uma.epithet || "" };
+  }
+  const match = uma.name.match(/^(.+?)\s+(\[[^\]]+\])$/);
+  if (match) return { baseName: match[1], epithet: match[2] };
+  return { baseName: uma.name, epithet: "" };
+}
+
+export function UmaName({
+  uma,
+  className = "",
+}: {
+  uma: { name: string; baseName?: string; epithet?: string };
+  className?: string;
+}) {
+  const { baseName, epithet } = splitUmaDisplayName(uma);
+  return (
+    <span class={`umaNameBlock${className ? ` ${className}` : ""}`}>
+      <strong>{baseName}</strong>
+      {epithet && <small class="umaEpithet">{epithet}</small>}
+    </span>
+  );
+}
+
 export function UmaPortrait({
   uma,
   large = false,
@@ -1777,7 +1808,7 @@ export function UmaSelect({
             <Fragment>
               <UmaPortrait uma={selected} />
               <div class="successionSelectedUma">
-                <strong>{selected.name}</strong>
+                <UmaName uma={selected} />
                 <UmaAptitudeRows uma={selected} />
               </div>
               {compatibility && (
@@ -1878,7 +1909,7 @@ export function UmaSelect({
                     >
                       <UmaPortrait uma={uma} large />
                       <div class="successionPickerCardBody">
-                        <strong>{uma.name}</strong>
+                        <UmaName uma={uma} />
                         <UmaAptitudeRows uma={uma} picker />
                       </div>
                       {selected && <em aria-label="当前选择">✓</em>}
@@ -3304,7 +3335,7 @@ function UmaExclusionList({
                     key={uma.id}
                   >
                     <UmaPortrait uma={uma} />
-                    <strong>{uma.name}</strong>
+                    <UmaName uma={uma} />
                     <em>{excluded ? "已过滤" : "加入"}</em>
                   </button>
                 );
@@ -3698,7 +3729,7 @@ function PositionAlternativesModal({
                       <UmaPortrait uma={alt.uma} />
                       <div class="successionAlternativeMeta">
                         <div class="successionAlternativeTitleRow">
-                          <strong>{alt.uma.name}</strong>
+                          <UmaName uma={alt.uma} />
                           {alt.isCurrent ? (
                             <span class="successionAlternativeCurrentBadge">
                               当前方案
@@ -3816,7 +3847,11 @@ function CompleteDesignCandidateIdentity({
       <div class="successionCandidateOptionIdentity">
         <UmaPortrait uma={position.uma} />
         <span class="successionCandidateIdentity">
-          <strong>{position.uma?.name || "没有可用马娘"}</strong>
+          {position.uma ? (
+            <UmaName uma={position.uma} />
+          ) : (
+            <strong>没有可用马娘</strong>
+          )}
           {position.trainedFill && (
             <small class="successionCandidateCapturedSource">已育成</small>
           )}

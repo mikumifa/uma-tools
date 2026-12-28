@@ -3523,6 +3523,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "万籁争鸣",
       "cardId": 110201,
       "charaId": 1102,
       "icon": "icons/chara/chr_icon_1102.png",
@@ -3617,8 +3618,10 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "万籁争鸣",
       "cardId": 110202,
       "charaId": 1102,
+      "epithet": "[ソナタ・アッラ・メンタ]",
       "icon": "https://patchwiki.biligame.com/images/umamusume/thumb/8/82/2gr3efsi31qlbf4g2viny4dxyemvz5c.png/200px-Chr_icon_1102_110202_01.png",
       "id": 110202,
       "name": "万籁争鸣 [ソナタ・アッラ・メンタ]",
@@ -3707,6 +3710,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "东商变革",
       "cardId": 104401,
       "charaId": 1044,
       "icon": "icons/chara/chr_icon_1044.png",
@@ -3805,6 +3809,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "东海帝王",
       "cardId": 100301,
       "charaId": 1003,
       "icon": "icons/chara/chr_icon_1003.png",
@@ -3940,8 +3945,10 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "东海帝王",
       "cardId": 100303,
       "charaId": 1003,
+      "epithet": "[紫云中的寻梦蝶]",
       "icon": "icons/chara/trained_chr_icon_1003_100343_02.png",
       "id": 100303,
       "name": "东海帝王 [紫云中的寻梦蝶]",
@@ -4066,6 +4073,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "中山庆典",
       "cardId": 104901,
       "charaId": 1049,
       "icon": "icons/chara/chr_icon_1049.png",
@@ -4152,6 +4160,7 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "丸善斯基",
       "cardId": 100401,
       "charaId": 1004,
       "icon": "icons/chara/chr_icon_1004.png",
@@ -4298,6 +4307,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "伏特加",
       "cardId": 100801,
       "charaId": 1008,
       "icon": "icons/chara/chr_icon_1008.png",
@@ -4360,8 +4370,10 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "伏特加",
       "cardId": 100802,
       "charaId": 1008,
+      "epithet": "[不会结冰的生命之水]",
       "icon": "icons/chara/trained_chr_icon_1008_100846_02.png",
       "id": 100802,
       "name": "伏特加 [不会结冰的生命之水]",
@@ -4415,6 +4427,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "优秀素质",
       "cardId": 106001,
       "charaId": 1060,
       "icon": "icons/chara/chr_icon_1060.png",
@@ -4491,6 +4504,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "信念",
       "cardId": 109501,
       "charaId": 1095,
       "icon": "icons/chara/chr_icon_1095.png",
@@ -4565,6 +4579,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "克里斯象征",
       "cardId": 108301,
       "charaId": 1083,
       "icon": "icons/chara/chr_icon_1083.png",
@@ -4609,6 +4624,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "八重无敌",
       "cardId": 107201,
       "charaId": 1072,
       "icon": "icons/chara/chr_icon_1072.png",
@@ -4753,6 +4769,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "凯旋芭蕾",
       "cardId": 111701,
       "charaId": 1117,
       "icon": "icons/chara/chr_icon_1117.png",
@@ -4843,6 +4860,7 @@
         "short": 1,
         "turf": 2
       },
+      "baseName": "创升",
       "cardId": 108001,
       "charaId": 1080,
       "icon": "icons/chara/chr_icon_1080.png",
@@ -4887,6 +4905,7 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "勇敢之心",
       "cardId": 111201,
       "charaId": 1112,
       "icon": "icons/chara/chr_icon_1112.png",
@@ -4977,6 +4996,7 @@
         "short": 2,
         "turf": 1
       },
+      "baseName": "北幸樽前",
       "cardId": 109901,
       "charaId": 1099,
       "icon": "icons/chara/chr_icon_1099.png",
@@ -5076,6 +5096,7 @@
         "short": 5,
         "turf": 7
       },
+      "baseName": "北方飞翔",
       "cardId": 108201,
       "charaId": 1082,
       "icon": "icons/chara/chr_icon_1082.png",
@@ -5177,8 +5198,10 @@
         "short": 5,
         "turf": 7
       },
+      "baseName": "北方飞翔",
       "cardId": 108202,
       "charaId": 1082,
+      "epithet": "[水縹の一閃]",
       "icon": "https://patchwiki.biligame.com/images/umamusume/thumb/3/39/9lzlbioe6ay0j834znsifrr3mrqjk6u.png/200px-Chr_icon_1082_108202_01.png",
       "id": 108202,
       "name": "北方飞翔 [水縹の一閃]",
@@ -5274,6 +5297,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "北部玄驹",
       "cardId": 106801,
       "charaId": 1068,
       "icon": "icons/chara/chr_icon_1068.png",
@@ -5374,6 +5398,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "千明代表",
       "cardId": 105701,
       "charaId": 1057,
       "icon": "icons/chara/chr_icon_1057.png",
@@ -5448,6 +5473,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "双涡轮",
       "cardId": 106601,
       "charaId": 1066,
       "icon": "icons/chara/chr_icon_1066.png",
@@ -5540,6 +5566,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "名将怒涛",
       "cardId": 105801,
       "charaId": 1058,
       "icon": "icons/chara/chr_icon_1058.png",
@@ -5614,6 +5641,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "唯獨愛你",
       "cardId": 113201,
       "charaId": 1132,
       "icon": "icons/chara/chr_icon_1132.png",
@@ -5705,6 +5733,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "喜嘉奇迹",
       "cardId": 109301,
       "charaId": 1093,
       "icon": "icons/chara/chr_icon_1093.png",
@@ -5795,6 +5824,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "大和赤骥",
       "cardId": 100901,
       "charaId": 1009,
       "icon": "icons/chara/chr_icon_1009.png",
@@ -5902,8 +5932,10 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "大和赤骥",
       "cardId": 100902,
       "charaId": 1009,
+      "epithet": "[绯红的星月之夜 / 陣風の花紺青]",
       "icon": "icons/chara/trained_chr_icon_1009_100946_02.png",
       "id": 100902,
       "name": "大和赤骥 [绯红的星月之夜 / 陣風の花紺青]",
@@ -5999,6 +6031,7 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "大拓太阳神",
       "cardId": 106501,
       "charaId": 1065,
       "icon": "icons/chara/chr_icon_1065.png",
@@ -6051,6 +6084,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "大树快车",
       "cardId": 101001,
       "charaId": 1010,
       "icon": "icons/chara/chr_icon_1010.png",
@@ -6131,6 +6165,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "天狼星象征",
       "cardId": 107001,
       "charaId": 1070,
       "icon": "icons/chara/chr_icon_1070.png",
@@ -6223,8 +6258,10 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "天狼星象征",
       "cardId": 107002,
       "charaId": 1070,
+      "epithet": "[Louve stellaire]",
       "icon": "icons/chara/trained_chr_icon_1070_107002_02.png",
       "id": 107002,
       "name": "天狼星象征 [Louve stellaire]",
@@ -6313,6 +6350,7 @@
         "short": 4,
         "turf": 1
       },
+      "baseName": "奇锐骏",
       "cardId": 110001,
       "charaId": 1100,
       "icon": "icons/chara/chr_icon_1100.png",
@@ -6366,8 +6404,10 @@
         "short": 4,
         "turf": 1
       },
+      "baseName": "奇锐骏",
       "cardId": 110002,
       "charaId": 1100,
+      "epithet": "[柔灯・湯の香の装い]",
       "icon": "https://patchwiki.biligame.com/images/umamusume/thumb/7/73/3xvp8stahb6itj8y34yyk2lxwrh9rtv.png/200px-Chr_icon_1100_110002_01.png",
       "id": 110002,
       "name": "奇锐骏 [柔灯・湯の香の装い]",
@@ -6415,6 +6455,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "好歌剧",
       "cardId": 101501,
       "charaId": 1015,
       "icon": "icons/chara/chr_icon_1015.png",
@@ -6506,6 +6547,7 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "富士奇石",
       "cardId": 100501,
       "charaId": 1005,
       "icon": "icons/chara/chr_icon_1005.png",
@@ -6583,8 +6625,10 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "富士奇石",
       "cardId": 100503,
       "charaId": 1005,
+      "epithet": "[ブランシュ・エトワール]",
       "icon": "https://patchwiki.biligame.com/images/umamusume/thumb/4/4c/gig4rsvdjy7qsh3kldy0zwar7qyduzt.png/200px-Chr_icon_1005_100503_01.png",
       "id": 100503,
       "name": "富士奇石 [ブランシュ・エトワール]",
@@ -6656,6 +6700,7 @@
         "short": 5,
         "turf": 2
       },
+      "baseName": "小林历奇",
       "cardId": 109801,
       "charaId": 1098,
       "icon": "icons/chara/chr_icon_1098.png",
@@ -6762,6 +6807,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "小栗帽",
       "cardId": 100601,
       "charaId": 1006,
       "icon": "icons/chara/chr_icon_1006.png",
@@ -6836,8 +6882,10 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "小栗帽",
       "cardId": 100603,
       "charaId": 1006,
+      "epithet": "[シンデレラグレイ]",
       "icon": "https://patchwiki.biligame.com/images/umamusume/thumb/7/7a/dy09h13ew09t3hg52iiadrh9tvp46on.png/200px-Chr_icon_1006_100603_01.png",
       "id": 100603,
       "name": "小栗帽 [シンデレラグレイ]",
@@ -6908,6 +6956,7 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "山人西风",
       "cardId": 107801,
       "charaId": 1078,
       "icon": "icons/chara/chr_icon_1078.png",
@@ -6967,6 +7016,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "岛川乔丹",
       "cardId": 104801,
       "charaId": 1048,
       "icon": "icons/chara/chr_icon_1048.png",
@@ -7073,8 +7123,10 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "岛川乔丹",
       "cardId": 104802,
       "charaId": 1048,
+      "epithet": "[Aurore☆Vacances / Highkey☆Hallowed]",
       "icon": "icons/chara/trained_chr_icon_1048_104823_02.png",
       "id": 104802,
       "name": "岛川乔丹 [Aurore☆Vacances / Highkey☆Hallowed]",
@@ -7171,6 +7223,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "川上公主",
       "cardId": 103901,
       "charaId": 1039,
       "icon": "icons/chara/chr_icon_1039.png",
@@ -7260,6 +7313,7 @@
         "short": 7,
         "turf": 3
       },
+      "baseName": "希望城",
       "cardId": 108101,
       "charaId": 1081,
       "icon": "icons/chara/chr_icon_1081.png",
@@ -7364,6 +7418,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "帝王光辉",
       "cardId": 106101,
       "charaId": 1061,
       "icon": "icons/chara/chr_icon_1061.png",
@@ -7463,8 +7518,10 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "帝王光辉",
       "cardId": 106103,
       "charaId": 1061,
+      "epithet": "[Evergreen Identity]",
       "icon": "icons/chara/trained_chr_icon_1061_106126_02.png",
       "id": 106103,
       "name": "帝王光辉 [Evergreen Identity]",
@@ -7558,6 +7615,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "幸運歐丁香",
       "cardId": 113001,
       "charaId": 1130,
       "icon": "icons/chara/chr_icon_1130.png",
@@ -7653,6 +7711,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "待兼唐怀瑟",
       "cardId": 106201,
       "charaId": 1062,
       "icon": "icons/chara/chr_icon_1062.png",
@@ -7729,6 +7788,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "待兼福来",
       "cardId": 105601,
       "charaId": 1056,
       "icon": "icons/chara/chr_icon_1056.png",
@@ -7797,6 +7857,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "微光飞驹",
       "cardId": 105401,
       "charaId": 1054,
       "icon": "icons/chara/chr_icon_1054.png",
@@ -7882,6 +7943,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "愛慕律動",
       "cardId": 111801,
       "charaId": 1118,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1118.png",
@@ -7957,6 +8019,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "成田大进",
       "cardId": 105001,
       "charaId": 1050,
       "icon": "icons/chara/chr_icon_1050.png",
@@ -8037,6 +8100,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "成田白仁",
       "cardId": 101601,
       "charaId": 1016,
       "icon": "icons/chara/chr_icon_1016.png",
@@ -8118,6 +8182,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "成田路",
       "cardId": 107701,
       "charaId": 1077,
       "icon": "icons/chara/chr_icon_1077.png",
@@ -8175,6 +8240,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "房一潘朵拉",
       "cardId": 111301,
       "charaId": 1113,
       "icon": "icons/chara/chr_icon_1113.png",
@@ -8264,6 +8330,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "放聲歡呼",
       "cardId": 113101,
       "charaId": 1131,
       "icon": "icons/chara/chr_icon_1131.png",
@@ -8357,6 +8424,7 @@
         "short": 5,
         "turf": 2
       },
+      "baseName": "新光风",
       "cardId": 104301,
       "charaId": 1043,
       "icon": "icons/chara/chr_icon_1043.png",
@@ -8428,6 +8496,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "新宇宙",
       "cardId": 110501,
       "charaId": 1105,
       "icon": "icons/chara/chr_icon_1105.png",
@@ -8503,6 +8572,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "无声铃鹿",
       "cardId": 100201,
       "charaId": 1002,
       "icon": "icons/chara/chr_icon_1002.png",
@@ -8585,6 +8655,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "无需理由",
       "cardId": 109601,
       "charaId": 1096,
       "icon": "icons/chara/chr_icon_1096.png",
@@ -8632,6 +8703,7 @@
         "short": 7,
         "turf": 1
       },
+      "baseName": "春乌菈菈",
       "cardId": 105201,
       "charaId": 1052,
       "icon": "icons/chara/chr_icon_1052.png",
@@ -8757,8 +8829,10 @@
         "short": 7,
         "turf": 1
       },
+      "baseName": "春乌菈菈",
       "cardId": 105202,
       "charaId": 1052,
+      "epithet": "[明媚新春♪樱花绽放]",
       "icon": "icons/chara/trained_chr_icon_1052_105210_02.png",
       "id": 105202,
       "name": "春乌菈菈 [明媚新春♪樱花绽放]",
@@ -8873,6 +8947,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "時代創世",
       "cardId": 113301,
       "charaId": 1133,
       "icon": "icons/chara/chr_icon_1133.png",
@@ -8948,6 +9023,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "曼城茶座",
       "cardId": 102501,
       "charaId": 1025,
       "icon": "icons/chara/chr_icon_1025.png",
@@ -9030,8 +9106,10 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "曼城茶座",
       "cardId": 102502,
       "charaId": 1025,
+      "epithet": "[柳绿小夜]",
       "icon": "icons/chara/trained_chr_icon_1025_102513_02.png",
       "id": 102502,
       "name": "曼城茶座 [柳绿小夜]",
@@ -9103,6 +9181,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "杏目",
       "cardId": 112901,
       "charaId": 1129,
       "icon": "icons/chara/chr_icon_1129.png",
@@ -9201,6 +9280,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "杜朗达尔",
       "cardId": 112101,
       "charaId": 1121,
       "icon": "icons/chara/chr_icon_1121.png",
@@ -9276,6 +9356,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "极峰",
       "cardId": 109001,
       "charaId": 1090,
       "icon": "icons/chara/chr_icon_1090.png",
@@ -9366,6 +9447,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "梦之旅",
       "cardId": 111901,
       "charaId": 1119,
       "icon": "icons/chara/chr_icon_1119.png",
@@ -9463,6 +9545,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "森林宝袋",
       "cardId": 109401,
       "charaId": 1094,
       "icon": "icons/chara/chr_icon_1094.png",
@@ -9562,6 +9645,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "樱花千代王",
       "cardId": 106901,
       "charaId": 1069,
       "icon": "icons/chara/chr_icon_1069.png",
@@ -9708,6 +9792,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "樱花桂冠",
       "cardId": 107601,
       "charaId": 1076,
       "icon": "icons/chara/chr_icon_1076.png",
@@ -9775,6 +9860,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "樱花进王",
       "cardId": 104101,
       "charaId": 1041,
       "icon": "icons/chara/chr_icon_1041.png",
@@ -9849,6 +9935,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "機伶金花",
       "cardId": 113401,
       "charaId": 1134,
       "icon": "icons/chara/chr_icon_1134.png",
@@ -9937,6 +10024,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "比萨胜驹",
       "cardId": 114301,
       "charaId": 1143,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1143.png",
@@ -10032,6 +10120,7 @@
         "short": 5,
         "turf": 7
       },
+      "baseName": "气槽",
       "cardId": 101801,
       "charaId": 1018,
       "icon": "icons/chara/chr_icon_1018.png",
@@ -10140,6 +10229,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "泡泡糖小子",
       "cardId": 112401,
       "charaId": 1124,
       "icon": "icons/chara/chr_icon_1124.png",
@@ -10214,6 +10304,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "浮岩光王",
       "cardId": 112001,
       "charaId": 1120,
       "icon": "icons/chara/chr_icon_1120.png",
@@ -10287,6 +10378,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "烈焰快驹",
       "cardId": 109201,
       "charaId": 1092,
       "icon": "icons/chara/chr_icon_1092.png",
@@ -10333,6 +10425,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "爱丽数码",
       "cardId": 101901,
       "charaId": 1019,
       "icon": "icons/chara/chr_icon_1019.png",
@@ -10432,6 +10525,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "爱丽速子",
       "cardId": 103201,
       "charaId": 1032,
       "icon": "icons/chara/chr_icon_1032.png",
@@ -10506,6 +10600,7 @@
         "short": 5,
         "turf": 7
       },
+      "baseName": "爱如往昔",
       "cardId": 109701,
       "charaId": 1097,
       "icon": "icons/chara/chr_icon_1097.png",
@@ -10581,6 +10676,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "爱慕织姬",
       "cardId": 103301,
       "charaId": 1033,
       "icon": "icons/chara/chr_icon_1033.png",
@@ -10653,6 +10749,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "特别周",
       "cardId": 100101,
       "charaId": 1001,
       "icon": "icons/chara/chr_icon_1001.png",
@@ -10745,6 +10842,7 @@
         "short": 2,
         "turf": 1
       },
+      "baseName": "狂热激昂",
       "cardId": 107901,
       "charaId": 1079,
       "icon": "icons/chara/chr_icon_1079.png",
@@ -10792,6 +10890,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "玉藻十字",
       "cardId": 102101,
       "charaId": 1021,
       "icon": "icons/chara/chr_icon_1021.png",
@@ -10893,6 +10992,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "玫瑰帝国",
       "cardId": 114401,
       "charaId": 1144,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1144.png",
@@ -10983,6 +11083,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "琵琶晨光",
       "cardId": 102301,
       "charaId": 1023,
       "icon": "icons/chara/chr_icon_1023.png",
@@ -11085,6 +11186,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "生野狄杜斯",
       "cardId": 106301,
       "charaId": 1063,
       "icon": "icons/chara/chr_icon_1063.png",
@@ -11143,6 +11245,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "目白光明",
       "cardId": 107401,
       "charaId": 1074,
       "icon": "icons/chara/chr_icon_1074.png",
@@ -11223,6 +11326,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "目白善信",
       "cardId": 106401,
       "charaId": 1064,
       "icon": "icons/chara/chr_icon_1064.png",
@@ -11292,6 +11396,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "目白多伯",
       "cardId": 105901,
       "charaId": 1059,
       "icon": "icons/chara/chr_icon_1059.png",
@@ -11374,6 +11479,7 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "目白拉莫娜",
       "cardId": 108601,
       "charaId": 1086,
       "icon": "icons/chara/chr_icon_1086.png",
@@ -11466,6 +11572,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "目白莱恩",
       "cardId": 102701,
       "charaId": 1027,
       "icon": "icons/chara/chr_icon_1027.png",
@@ -11543,6 +11650,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "目白雅丹",
       "cardId": 107101,
       "charaId": 1071,
       "icon": "icons/chara/chr_icon_1071.png",
@@ -11619,6 +11727,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "目白麦昆",
       "cardId": 101301,
       "charaId": 1013,
       "icon": "icons/chara/chr_icon_1013.png",
@@ -11747,6 +11856,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "真机伶",
       "cardId": 103801,
       "charaId": 1038,
       "icon": "icons/chara/chr_icon_1038.png",
@@ -11820,6 +11930,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "神业",
       "cardId": 113701,
       "charaId": 1137,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1137.png",
@@ -11909,6 +12020,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "神威启示",
       "cardId": 114101,
       "charaId": 1141,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1141.png",
@@ -11958,6 +12070,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "神鹰",
       "cardId": 101401,
       "charaId": 1014,
       "icon": "icons/chara/chr_icon_1014.png",
@@ -12049,6 +12162,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "稻荷一",
       "cardId": 103401,
       "charaId": 1034,
       "icon": "icons/chara/chr_icon_1034.png",
@@ -12099,6 +12213,7 @@
         "short": 5,
         "turf": 7
       },
+      "baseName": "空中弥赛亚",
       "cardId": 111101,
       "charaId": 1111,
       "icon": "icons/chara/chr_icon_1111.png",
@@ -12186,6 +12301,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "空中神宫",
       "cardId": 103601,
       "charaId": 1036,
       "icon": "icons/chara/chr_icon_1036.png",
@@ -12262,6 +12378,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "第一红宝",
       "cardId": 108501,
       "charaId": 1085,
       "icon": "icons/chara/chr_icon_1085.png",
@@ -12337,6 +12454,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "米浴",
       "cardId": 103001,
       "charaId": 1030,
       "icon": "icons/chara/chr_icon_1030.png",
@@ -12413,6 +12531,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "统治地位",
       "cardId": 114501,
       "charaId": 1145,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1145.png",
@@ -12502,6 +12621,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "维普露斯",
       "cardId": 109101,
       "charaId": 1091,
       "icon": "icons/chara/chr_icon_1091.png",
@@ -12591,6 +12711,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "美丽周日",
       "cardId": 105501,
       "charaId": 1055,
       "icon": "icons/chara/chr_icon_1055.png",
@@ -12663,6 +12784,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "美妙姿势",
       "cardId": 102201,
       "charaId": 1022,
       "icon": "icons/chara/chr_icon_1022.png",
@@ -12746,6 +12868,7 @@
         "short": 5,
         "turf": 7
       },
+      "baseName": "美浦波旁",
       "cardId": 102601,
       "charaId": 1026,
       "icon": "icons/chara/chr_icon_1026.png",
@@ -12791,6 +12914,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "胜利奖券",
       "cardId": 103501,
       "charaId": 1035,
       "icon": "icons/chara/chr_icon_1035.png",
@@ -12895,6 +13019,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "艾尼风神",
       "cardId": 103101,
       "charaId": 1031,
       "icon": "icons/chara/chr_icon_1031.png",
@@ -12950,6 +13075,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "草上飞",
       "cardId": 101101,
       "charaId": 1011,
       "icon": "icons/chara/chr_icon_1011.png",
@@ -13008,8 +13134,10 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "草上飞",
       "cardId": 101103,
       "charaId": 1011,
+      "epithet": "[蒼炎之譽]",
       "icon": "icons/chara/trained_chr_icon_1011_101102_02.png",
       "id": 101103,
       "name": "草上飞 [蒼炎之譽]",
@@ -13059,6 +13187,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "荒漠英雄",
       "cardId": 104701,
       "charaId": 1047,
       "icon": "icons/chara/chr_icon_1047.png",
@@ -13136,6 +13265,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "荣进闪耀",
       "cardId": 103701,
       "charaId": 1037,
       "icon": "icons/chara/chr_icon_1037.png",
@@ -13226,6 +13356,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "莱斯莱斯",
       "cardId": 110301,
       "charaId": 1103,
       "icon": "icons/chara/chr_icon_1103.png",
@@ -13325,6 +13456,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "莱茵力量",
       "cardId": 110901,
       "charaId": 1109,
       "icon": "icons/chara/chr_icon_1109.png",
@@ -13418,8 +13550,10 @@
         "short": 6,
         "turf": 7
       },
+      "baseName": "莱茵力量",
       "cardId": 110902,
       "charaId": 1109,
+      "epithet": "[Eternal Fairytale]",
       "icon": "icons/chara/trained_chr_icon_1109_110902_02.png",
       "id": 110902,
       "name": "莱茵力量 [Eternal Fairytale]",
@@ -13507,6 +13641,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "菱亚马逊",
       "cardId": 101201,
       "charaId": 1012,
       "icon": "icons/chara/chr_icon_1012.png",
@@ -13555,6 +13690,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "菱奇宝",
       "cardId": 110601,
       "charaId": 1106,
       "icon": "icons/chara/chr_icon_1106.png",
@@ -13612,6 +13748,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "菱曙",
       "cardId": 102801,
       "charaId": 1028,
       "icon": "icons/chara/chr_icon_1028.png",
@@ -13700,6 +13837,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "葛城荣主",
       "cardId": 110401,
       "charaId": 1104,
       "icon": "icons/chara/chr_icon_1104.png",
@@ -13772,6 +13910,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "蝴蝶兰",
       "cardId": 114901,
       "charaId": 1149,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1149.png",
@@ -13818,6 +13957,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "西萨里奥",
       "cardId": 111001,
       "charaId": 1110,
       "icon": "icons/chara/chr_icon_1110.png",
@@ -13910,6 +14050,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "西野花",
       "cardId": 105101,
       "charaId": 1051,
       "icon": "icons/chara/chr_icon_1051.png",
@@ -13979,6 +14120,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "谷水琴蕾",
       "cardId": 108401,
       "charaId": 1084,
       "icon": "icons/chara/chr_icon_1084.png",
@@ -14021,6 +14163,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "贵妇人",
       "cardId": 111601,
       "charaId": 1116,
       "icon": "icons/chara/chr_icon_1116.png",
@@ -14117,6 +14260,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "赤紅渴望",
       "cardId": 113601,
       "charaId": 1136,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1136.png",
@@ -14207,6 +14351,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "超常駿驥",
       "cardId": 112701,
       "charaId": 1127,
       "icon": "icons/chara/chr_icon_1127.png",
@@ -14297,6 +14442,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "超级溪流",
       "cardId": 104501,
       "charaId": 1045,
       "icon": "icons/chara/chr_icon_1045.png",
@@ -14443,6 +14589,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "跳舞城",
       "cardId": 110701,
       "charaId": 1107,
       "icon": "icons/chara/chr_icon_1107.png",
@@ -14546,6 +14693,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "迷人景致",
       "cardId": 111401,
       "charaId": 1114,
       "icon": "icons/chara/chr_icon_1114.png",
@@ -14644,6 +14792,7 @@
         "short": 6,
         "turf": 3
       },
+      "baseName": "醒目飞鹰",
       "cardId": 104601,
       "charaId": 1046,
       "icon": "icons/chara/chr_icon_1046.png",
@@ -14743,6 +14892,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "采珠",
       "cardId": 104201,
       "charaId": 1042,
       "icon": "icons/chara/chr_icon_1042.png",
@@ -14832,6 +14982,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "里见光钻",
       "cardId": 106701,
       "charaId": 1067,
       "icon": "icons/chara/chr_icon_1067.png",
@@ -14927,6 +15078,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "里见皇冠",
       "cardId": 108801,
       "charaId": 1088,
       "icon": "icons/chara/chr_icon_1088.png",
@@ -15007,6 +15159,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "重炮",
       "cardId": 102401,
       "charaId": 1024,
       "icon": "icons/chara/chr_icon_1024.png",
@@ -15057,6 +15210,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "阿斯顿真弓",
       "cardId": 108701,
       "charaId": 1087,
       "icon": "icons/chara/chr_icon_1087.png",
@@ -15155,6 +15309,7 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "雪之美人",
       "cardId": 102901,
       "charaId": 1029,
       "icon": "icons/chara/chr_icon_1029.png",
@@ -15235,8 +15390,10 @@
         "short": 4,
         "turf": 7
       },
+      "baseName": "雪之美人",
       "cardId": 102902,
       "charaId": 1029,
+      "epithet": "[茶点雪女]",
       "icon": "icons/chara/trained_chr_icon_1029_102913_02.png",
       "id": 102902,
       "name": "雪之美人 [茶点雪女]",
@@ -15308,6 +15465,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "青云天空",
       "cardId": 102001,
       "charaId": 1020,
       "icon": "icons/chara/chr_icon_1020.png",
@@ -15373,6 +15531,7 @@
         "short": 7,
         "turf": 7
       },
+      "baseName": "青竹回忆",
       "cardId": 105301,
       "charaId": 1053,
       "icon": "icons/chara/chr_icon_1053.png",
@@ -15419,6 +15578,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "高尚骏逸",
       "cardId": 108901,
       "charaId": 1089,
       "icon": "icons/chara/chr_icon_1089.png",
@@ -15511,6 +15671,7 @@
         "short": 3,
         "turf": 7
       },
+      "baseName": "鲁道夫象征",
       "cardId": 101701,
       "charaId": 1017,
       "icon": "icons/chara/chr_icon_1017.png",
@@ -15636,6 +15797,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "鸣声雷动",
       "cardId": 110801,
       "charaId": 1108,
       "icon": "icons/chara/chr_icon_1108.png",
@@ -15727,6 +15889,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "鹤丸强志",
       "cardId": 107301,
       "charaId": 1073,
       "icon": "icons/chara/chr_icon_1073.png",
@@ -15842,6 +16005,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "黃金旅程",
       "cardId": 113501,
       "charaId": 1135,
       "icon": "https://gametora.com/images/umamusume/characters/icons/chr_icon_1135.png",
@@ -15926,6 +16090,7 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "黄金城",
       "cardId": 104001,
       "charaId": 1040,
       "icon": "icons/chara/chr_icon_1040.png",
@@ -16004,8 +16169,10 @@
         "short": 2,
         "turf": 7
       },
+      "baseName": "黄金城",
       "cardId": 104003,
       "charaId": 1040,
+      "epithet": "[Boho Flare]",
       "icon": "icons/chara/trained_chr_icon_1040_104002_02.png",
       "id": 104003,
       "name": "黄金城 [Boho Flare]",
@@ -16078,6 +16245,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "黄金巨匠",
       "cardId": 111501,
       "charaId": 1115,
       "icon": "icons/chara/chr_icon_1115.png",
@@ -16178,6 +16346,7 @@
         "short": 1,
         "turf": 7
       },
+      "baseName": "黄金船",
       "cardId": 100701,
       "charaId": 1007,
       "icon": "icons/chara/chr_icon_1007.png",
