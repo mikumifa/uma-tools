@@ -669,13 +669,6 @@ export default function RacePlanner() {
               </div>
             ))}
           </dl>
-          <details class="raceDailyNote">
-            <summary>每日平均局数怎么算？</summary>
-            按各场比赛独立掉落计算单局掉落次数的分布。每天重复这套赛程，达到 {DAILY_DROP_LIMIT} 次就停，
-            最后一局计一整局。把每个局数乘以恰好在该局首次刷满的概率，再相加得到平均局数。
-            {Number.isFinite(dailyRuns) &&
-              `按天刷满后，平均每局计入 ${(DAILY_DROP_LIMIT / dailyRuns).toFixed(2)} 次掉落。`}
-          </details>
           {warnings.length > 0 && (
             <p class="raceWarning">
               {warnings.length} 场比赛的报名门槛高于此前的期望粉丝数，请在游戏中确认。

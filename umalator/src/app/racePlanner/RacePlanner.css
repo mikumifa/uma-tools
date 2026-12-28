@@ -165,13 +165,6 @@
   border-left: 1px solid var(--uma-border);
 }
 .raceStats > div:last-child dd { color: var(--uma-accent); }
-.raceDailyNote {
-  color: var(--uma-muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.raceDailyNote summary { width: fit-content; cursor: pointer; }
-.raceDailyNote summary:hover { color: var(--uma-accent); }
 .raceStats dt,
 .raceLegend {
   font-size: 12px;
